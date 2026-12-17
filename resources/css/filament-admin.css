@@ -1,0 +1,698 @@
+/* ============================================================
+   NX Admin — console theme
+   Forest green + orange accents, matching the storefront brand.
+   ============================================================ */
+
+:root {
+    --nx-admin-bg: #f3f6f3;
+    --nx-admin-surface: #ffffff;
+    --nx-admin-ink: #10231a;
+    --nx-admin-muted: #5f7468;
+    --nx-admin-line: #dfe7e1;
+    --nx-admin-sidebar: #052118;
+    --nx-admin-sidebar-2: #08301f;
+    --nx-admin-sidebar-line: rgba(160, 210, 180, 0.14);
+    --nx-admin-accent: #0b8a44;
+    --nx-admin-orange: #ff5000;
+    --nx-admin-accent-soft: #e6f4ec;
+}
+
+/* ---------- Canvas ---------- */
+.fi-body {
+    background: var(--nx-admin-bg) !important;
+}
+
+.fi-main {
+    max-width: 90rem;
+    padding-top: 1.75rem;
+    padding-bottom: 3rem;
+}
+
+/* ---------- Sidebar ---------- */
+.fi-sidebar {
+    background: linear-gradient(180deg, var(--nx-admin-sidebar) 0%, var(--nx-admin-sidebar-2) 100%) !important;
+    border-right: 1px solid var(--nx-admin-sidebar-line) !important;
+    box-shadow: none !important;
+}
+
+.fi-sidebar-header {
+    height: 4.5rem;
+    padding-inline: 1.25rem;
+    background: transparent !important;
+    border-bottom: 1px solid var(--nx-admin-sidebar-line) !important;
+    box-shadow: none !important;
+}
+
+.fi-sidebar-header .fi-logo img {
+    max-height: 2.25rem;
+    filter: none;
+}
+
+.fi-sidebar-header .fi-brand-name {
+    color: #f8fafc !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+}
+
+.fi-sidebar-nav {
+    padding: 1.25rem 0.75rem 2rem;
+    gap: 1.5rem;
+}
+
+.fi-sidebar-nav-groups {
+    gap: 1.5rem;
+    margin-inline: 0;
+}
+
+.fi-sidebar-group {
+    gap: 0.25rem;
+}
+
+.fi-sidebar-group-button {
+    padding: 0.35rem 0.75rem !important;
+    margin-top: 0.4rem;
+}
+
+.fi-sidebar-group-label {
+    color: #6f9a83 !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    line-height: 1.4 !important;
+    text-transform: uppercase !important;
+}
+
+.fi-sidebar-item {
+    margin-inline: 0.35rem;
+}
+
+.fi-sidebar-item .fi-sidebar-item-button {
+    border-radius: 0.6rem !important;
+    color: #d3e6da !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    padding: 0.6rem 0.75rem !important;
+    background: transparent !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+.fi-sidebar-item .fi-sidebar-item-button:hover {
+    background: rgba(148, 163, 184, 0.1) !important;
+    color: #f8fafc !important;
+}
+
+.fi-sidebar-item .fi-sidebar-item-icon {
+    color: #8fb9a0 !important;
+    width: 1.15rem !important;
+    height: 1.15rem !important;
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-button,
+.fi-sidebar-item-active .fi-sidebar-item-button:hover {
+    background: rgba(11, 138, 68, 0.28) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    box-shadow: inset 3px 0 0 #ff5000 !important;
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-icon {
+    color: #ff8a4c !important;
+}
+
+/* Collapsed sidebar */
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item .fi-sidebar-item-button,
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-button {
+    justify-content: center !important;
+    padding-inline: 0 !important;
+}
+
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-label {
+    font-size: 0 !important;
+}
+
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-label::before {
+    content: '';
+    display: block;
+    width: 1.25rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+    margin-inline: auto;
+}
+
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-header .fi-brand-name {
+    display: none;
+}
+
+/* Sidebar footer */
+.nx-admin-sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.9rem 1.25rem;
+    border-top: 1px solid var(--nx-admin-sidebar-line);
+    color: #64748b;
+    font-size: 0.7rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.nx-admin-sidebar-footer__mark {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: 0 0 1.5rem;
+    border-radius: 0.4rem;
+    background: rgba(255, 80, 0, 0.18);
+    color: #ff9a66;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.fi-sidebar:not(.fi-sidebar-open) .nx-admin-sidebar-footer span:last-child {
+    display: none;
+}
+
+/* ---------- Topbar ---------- */
+.fi-topbar {
+    background: var(--nx-admin-surface) !important;
+    border-bottom: 1px solid var(--nx-admin-line) !important;
+    box-shadow: none !important;
+}
+
+.fi-topbar nav {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding-inline: 1.5rem !important;
+}
+
+.nx-admin-context {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 1.5rem;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nx-admin-context__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--nx-admin-accent);
+    box-shadow: 0 0 0 3px rgba(11, 138, 68, 0.16);
+}
+
+.nx-admin-context__env {
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--nx-admin-line);
+    border-radius: 0.35rem;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+/* ---------- Page headings ---------- */
+.fi-page-title,
+.fi-header-heading {
+    color: var(--nx-admin-ink) !important;
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em !important;
+}
+
+.fi-page-subtitle,
+.fi-header-subheading {
+    color: var(--nx-admin-muted) !important;
+    font-weight: 500 !important;
+}
+
+/* ---------- Cards, widgets, forms ---------- */
+.fi-section,
+.fi-widget {
+    border: 1px solid var(--nx-admin-line) !important;
+    border-radius: 0.9rem !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -22px rgba(15, 23, 42, 0.35) !important;
+    background: var(--nx-admin-surface) !important;
+}
+
+.fi-input,
+.fi-select,
+.fi-textarea {
+    border-radius: 0.55rem !important;
+}
+
+/* ---------- Buttons ---------- */
+.fi-btn {
+    border-radius: 0.6rem !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+    transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease !important;
+}
+
+.fi-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.35) !important;
+}
+
+.fi-btn-primary {
+    background: var(--nx-admin-accent) !important;
+    border-color: var(--nx-admin-accent) !important;
+    color: #ffffff !important;
+}
+
+.fi-btn-primary:hover {
+    background: #087238 !important;
+    border-color: #087238 !important;
+}
+
+/* ---------- Tables ---------- */
+.fi-ta-ctn {
+    border: 1px solid var(--nx-admin-line) !important;
+    border-radius: 0.9rem !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -22px rgba(15, 23, 42, 0.35) !important;
+    background: var(--nx-admin-surface) !important;
+}
+
+.fi-ta-header-ctn {
+    border-bottom: 1px solid var(--nx-admin-line) !important;
+}
+
+.fi-ta-table {
+    border-radius: 0 !important;
+}
+
+.fi-ta-header-cell {
+    background: #f6f9f6 !important;
+    border-bottom: 1px solid var(--nx-admin-line) !important;
+}
+
+.fi-ta-header-cell-label {
+    color: #475569 !important;
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+}
+
+.fi-ta-cell {
+    border-bottom: 1px solid #eef3ef !important;
+    font-size: 0.875rem !important;
+}
+
+.fi-ta-row {
+    transition: background 0.12s ease !important;
+}
+
+.fi-ta-row:hover {
+    background: #f3f9f5 !important;
+}
+
+/* ---------- Badges ---------- */
+.fi-badge {
+    border-radius: 0.45rem !important;
+    font-weight: 600 !important;
+}
+
+/* ---------- Login ---------- */
+.fi-simple-page {
+    background: radial-gradient(circle at 12% 0%, rgba(11, 138, 68, 0.16) 0, transparent 40%), radial-gradient(circle at 92% 100%, rgba(255, 80, 0, 0.10) 0, transparent 38%), var(--nx-admin-bg) !important;
+}
+
+.fi-simple-page form {
+    border: 1px solid var(--nx-admin-line) !important;
+    border-radius: 1rem !important;
+    box-shadow: 0 24px 50px -28px rgba(15, 23, 42, 0.4) !important;
+    background: var(--nx-admin-surface) !important;
+}
+
+/* ---------- Scrollbars ---------- */
+.fi-sidebar ::-webkit-scrollbar,
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.fi-sidebar ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+}
+
+/* ---------- User menu ---------- */
+.fi-user-menu .fi-dropdown-header {
+    background: #f8fafc !important;
+    border-bottom: 1px solid var(--nx-admin-line) !important;
+}
+
+/* ---------- Dark mode parity ---------- */
+.dark .fi-body {
+    background: #07130e !important;
+}
+
+.dark .fi-topbar {
+    background: #0a1b13 !important;
+    border-bottom-color: #173226 !important;
+}
+
+.dark .nx-admin-context {
+    color: #cbd5e1;
+}
+
+.dark .nx-admin-context__env {
+    background: #0f172a;
+    border-color: #1e293b;
+    color: #94a3b8;
+}
+
+.dark .fi-section,
+.dark .fi-widget {
+    background: #0d2017 !important;
+    border-color: #173226 !important;
+}
+
+.dark .fi-page-title,
+.dark .fi-header-heading {
+    color: #f8fafc !important;
+}
+
+.dark .fi-page-subtitle,
+.dark .fi-header-subheading {
+    color: #94a3b8 !important;
+}
+
+.dark .fi-ta-ctn {
+    background: #0d2017 !important;
+    border-color: #173226 !important;
+}
+
+.dark .fi-ta-header-cell {
+    background: #0d2017 !important;
+    border-bottom-color: #173226 !important;
+}
+
+.dark .fi-ta-header-cell-label {
+    color: #94a3b8 !important;
+}
+
+.dark .fi-ta-cell {
+    border-bottom-color: #173226 !important;
+}
+
+.dark .fi-ta-row:hover {
+    background: rgba(148, 163, 184, 0.08) !important;
+}
+
+.dark .fi-simple-page {
+    background: radial-gradient(circle at 15% 0%, rgba(11, 138, 68, 0.28), transparent 42%), #07130e !important;
+}
+
+.dark .fi-simple-page form {
+    background: #0d2017 !important;
+    border-color: #173226 !important;
+}
+
+/* ============================================================
+   2026 refresh — brand details
+   ============================================================ */
+
+/* Sidebar brand accent line */
+.fi-sidebar::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, #0b8a44, #ff5000);
+    z-index: 1;
+}
+
+/* Stat tiles */
+.fi-wi-stats-overview-stat {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--nx-admin-line) !important;
+    border-radius: 0.9rem !important;
+    box-shadow: 0 1px 2px rgba(16, 35, 26, 0.04), 0 14px 30px -24px rgba(16, 35, 26, 0.45) !important;
+    background: var(--nx-admin-surface) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fi-wi-stats-overview-stat::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: linear-gradient(180deg, #0b8a44, #5fc58a);
+}
+
+.fi-wi-stats-overview-stat:nth-child(3n + 2)::before {
+    background: linear-gradient(180deg, #ff5000, #ff9a66);
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-2px);
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-size: 1.85rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+}
+
+.fi-wi-stats-overview-stat-label {
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.fi-section-header-heading {
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+}
+
+.fi-section-header-description {
+    color: var(--nx-admin-muted) !important;
+}
+
+.fi-tabs-item.fi-active {
+    color: var(--nx-admin-accent) !important;
+    background: var(--nx-admin-accent-soft) !important;
+}
+
+.fi-ta-header-toolbar {
+    padding-block: 0.75rem !important;
+}
+
+.fi-breadcrumbs-item-label {
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+}
+
+.fi-no-notification {
+    border-radius: 0.8rem !important;
+    box-shadow: 0 18px 40px -22px rgba(16, 35, 26, 0.55) !important;
+}
+
+/* Login card */
+.fi-simple-main {
+    border-radius: 1rem !important;
+    border-top: 4px solid #0b8a44 !important;
+}
+
+.fi-simple-header-heading {
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+}
+
+@media (max-width: 640px) {
+    .fi-main { padding-inline: 0.75rem; }
+    .fi-wi-stats-overview-stat-value { font-size: 1.5rem !important; }
+}
+
+.dark .fi-wi-stats-overview-stat {
+    background: #0d2017 !important;
+    border-color: #173226 !important;
+}
+
+.dark .fi-tabs-item.fi-active {
+    background: rgba(11, 138, 68, 0.22) !important;
+    color: #7ee0a8 !important;
+}
+
+/* ---- fixes after visual review ---- */
+
+/* Sidebar labels: Filament colours the label span itself, so set it explicitly */
+.fi-sidebar-item .fi-sidebar-item-label {
+    color: #d3e6da !important;
+}
+
+.fi-sidebar-item:hover .fi-sidebar-item-label {
+    color: #ffffff !important;
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-label {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-icon {
+    color: #ff8a4c !important;
+}
+
+.fi-sidebar-item .fi-badge {
+    background: #ff5000 !important;
+    color: #fff !important;
+}
+
+/* Login: one clean card (the page wrapper and form must not paint their own boxes) */
+.fi-simple-layout {
+    background: radial-gradient(circle at 12% 0%, rgba(11, 138, 68, 0.16) 0, transparent 40%),
+                radial-gradient(circle at 92% 100%, rgba(255, 80, 0, 0.10) 0, transparent 38%),
+                var(--nx-admin-bg) !important;
+}
+
+.fi-simple-page,
+.dark .fi-simple-page {
+    background: transparent !important;
+}
+
+.fi-simple-page form,
+.dark .fi-simple-page form {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+.fi-simple-main {
+    box-shadow: 0 30px 60px -32px rgba(16, 35, 26, 0.45) !important;
+}
+
+.dark .fi-simple-layout {
+    background: radial-gradient(circle at 12% 0%, rgba(11, 138, 68, 0.28), transparent 42%), #07130e !important;
+}
+
+/* Dashboard refresh */
+.fi-wi-table .fi-ta-ctn,
+.fi-wi-chart.fi-wi-chart,
+.fi-wi-table > section {
+    border-radius: 18px !important;
+    overflow: hidden;
+}
+.fi-wi-table .fi-section-header-heading,
+.fi-wi-chart .fi-section-header-heading,
+.fi-wi-chart-heading {
+    font-weight: 800 !important;
+    letter-spacing: -0.01em;
+}
+.fi-wi-table .fi-ta-header-cell {
+    font-size: 0.72rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #5b6b63 !important;
+}
+.fi-wi-table .fi-ta-row:hover {
+    background: rgba(11, 138, 68, 0.05) !important;
+}
+.fi-dashboard-page .fi-header-heading {
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+}
+
+
+/* Settings pages: tabs + sticky save bar */
+.nx-settings-form .fi-fo-tabs {
+    border-radius: 18px !important;
+    overflow: hidden;
+}
+.nx-settings-form .fi-fo-tabs > .fi-tabs {
+    padding-inline: 0.75rem;
+    background: rgba(11, 138, 68, 0.04);
+    overflow-x: auto;
+}
+.nx-settings-form .fi-fo-tabs .fi-fo-tabs-tab {
+    padding: 1.25rem !important;
+}
+.nx-settings-form .fi-section {
+    border-radius: 14px !important;
+}
+.nx-savebar {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem 0.75rem 1.25rem;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid #dfe9e3;
+    border-radius: 16px;
+    box-shadow: 0 18px 40px -22px rgba(5, 33, 24, 0.45);
+}
+.nx-savebar__hint {
+    font-size: 0.85rem;
+    color: #5b6b63;
+}
+@media (max-width: 640px) {
+    .nx-savebar__hint { display: none; }
+    .nx-savebar { justify-content: flex-end; }
+}
+.dark .nx-savebar {
+    background: rgba(12, 28, 21, 0.92);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Login redesign ---------- */
+.fi-simple-layout {
+    background:
+        radial-gradient(circle at 15% 10%, rgba(255, 80, 0, 0.22) 0, transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(46, 204, 113, 0.25) 0, transparent 40%),
+        linear-gradient(135deg, #062a17 0%, #0b4a2a 55%, #0b8a44 100%) !important;
+}
+.fi-simple-main {
+    max-width: 28rem !important;
+    border: 0 !important;
+    border-top: 0 !important;
+    border-radius: 1.25rem !important;
+    padding: 2.5rem 2.25rem 1.75rem !important;
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6) !important;
+    position: relative;
+    overflow: hidden;
+}
+.fi-simple-main::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px;
+    background: linear-gradient(90deg, #0b8a44, #ff5000);
+}
+.fi-simple-header { margin-bottom: 1.5rem !important; }
+.fi-simple-header-heading { font-size: 1.6rem !important; }
+.fi-simple-header-subheading { font-size: 0.875rem !important; margin-top: 0.4rem !important; }
+.fi-simple-main .fi-input-wrp { border-radius: 0.65rem !important; }
+.fi-simple-main .fi-btn { padding-block: 0.7rem !important; border-radius: 0.65rem !important; font-weight: 700 !important; }
+.nx-login-foot {
+    margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e5ece8;
+    display: flex; flex-direction: column; gap: 0.35rem; align-items: center;
+    font-size: 0.75rem; color: #6b7c73;
+}
+.nx-login-foot a { color: #0b8a44; font-weight: 600; text-decoration: none; }
+.nx-login-foot a:hover { text-decoration: underline; }

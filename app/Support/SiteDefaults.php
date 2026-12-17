@@ -1,0 +1,149 @@
+<?php
+namespace App\Support;
+
+/**
+ * Every editable piece of storefront content, with its default value.
+ * Admin overrides are stored in the `settings` table; array defaults are stored as JSON.
+ */
+class SiteDefaults
+{
+    public static function all(): array
+    {
+        $u = fn (string $id, int $w = 900) => "https://images.unsplash.com/{$id}?w={$w}&q=80&auto=format&fit=crop";
+
+        return [
+            // Brand & contact
+            'site_name' => 'NX Organics',
+            'site_tagline' => 'Pure Herbal Care',
+            'site_logo' => '',
+            'footer_logo' => '',
+            'site_favicon' => '',
+            'admin_logo' => '',
+            'phone' => '+92 300 0000000',
+            'email' => 'info@nxorganics.com',
+            'whatsapp' => '923000000000',
+            'address' => 'Pakistan',
+            'facebook' => '',
+            'instagram' => 'https://instagram.com',
+            'instagram_handle' => '@nxorganics',
+            'free_shipping_over' => '3000',
+            'shipping_cost' => '200',
+            'announcement_text' => '',
+            'announcement_items' => [['text' => 'Cash on Delivery'], ['text' => 'Easy Returns']],
+            'footer_about' => 'NX Organics brings you pure herbal products for natural everyday care. Thoughtfully crafted with nature-inspired ingredients for you and your family.',
+            'meta_description' => 'Pure herbal products for natural everyday care.',
+            'theme_mode' => 'light',
+
+            // Shop page
+            'shop_eyebrow' => 'NX Organics Collection',
+            'shop_title' => 'Shop Herbal Care',
+            'shop_subtitle' => 'Discover pure, nature-inspired products crafted for healthy hair, glowing skin, and everyday wellness.',
+            'shop_badge_text' => '100% Natural & Herbal',
+            'shop_help_title' => 'Need help choosing?',
+            'shop_help_text' => 'We offer Cash on Delivery across Pakistan.',
+            'shop_per_page' => '12',
+            'shop_empty_text' => 'Try a different search or browse all products.',
+
+            // Hero (used when no HomeSlider rows are active)
+            'hero_eyebrow' => "Nature's Care, Made Pure.",
+            'hero_title' => 'Pure Herbal Beauty,',
+            'hero_title_accent' => 'Naturally Yours',
+            'hero_subtitle' => 'Experience the goodness of nature with NX Organics. Premium herbal products crafted for healthy hair, glowing skin, and everyday wellness — made with care for you and your family.',
+            'hero_primary_text' => 'Shop Now',
+            'hero_primary_link' => '/shop',
+            'hero_secondary_text' => 'Explore Best Sellers',
+            'hero_secondary_link' => '#best-sellers',
+            'hero_image' => $u('photo-1608248543803-ba4f8c70ae0b', 1000),
+            'hero_badge_title' => 'Pure Herbal',
+            'hero_badge_text' => 'Nature-inspired care',
+            'hero_rating_text' => 'Trusted by happy customers',
+            'hero_trust' => [['text' => '100% Natural'], ['text' => 'Chemical-Free'], ['text' => 'Cash on Delivery']],
+            'hero_stats' => [
+                ['value' => '100%', 'label' => 'Herbal Care'],
+                ['value' => 'Premium', 'label' => 'Quality'],
+                ['value' => 'Pakistan', 'label' => 'Fast Delivery'],
+            ],
+
+            'trust_strip' => [
+                ['text' => 'Premium Herbal Ingredients'], ['text' => 'Made for Everyday Use'],
+                ['text' => 'Cash on Delivery Nationwide'], ['text' => 'Friendly Customer Support'],
+            ],
+
+            'categories_eyebrow' => 'Browse Collection',
+            'categories_title' => 'Shop by Category',
+            'categories_subtitle' => 'Find the perfect natural care for every need',
+
+            'benefits_eyebrow' => 'The NX Organics Promise',
+            'benefits_title' => 'Why Choose NX Organics?',
+            'benefits_subtitle' => 'Pure, honest, and crafted with care for you and your family',
+            'benefits' => [
+                ['icon' => 'leaf', 'title' => '100% Natural Ingredients', 'desc' => 'Made with carefully selected herbal and natural ingredients you can trust.'],
+                ['icon' => 'shield', 'title' => 'Chemical-Free Formulas', 'desc' => 'Gentle formulas free from harsh chemicals, made for everyday use.'],
+                ['icon' => 'badge', 'title' => 'Trusted Quality', 'desc' => 'Quality products crafted with care to deliver real natural goodness.'],
+                ['icon' => 'truck', 'title' => 'Fast & Reliable Shipping', 'desc' => 'Quick delivery across Pakistan, right to your doorstep.'],
+                ['icon' => 'support', 'title' => 'Dedicated Support', 'desc' => 'Our friendly team is here to help you with every order.'],
+            ],
+
+            'bestsellers_eyebrow' => 'Customer Favorites',
+            'bestsellers_title' => 'Our Best Sellers',
+            'bestsellers_subtitle' => 'Discover the products our customers love the most',
+
+            'promo_eyebrow' => 'For Every Home',
+            'promo_title' => 'Pure Herbal Goodness for Your Family',
+            'promo_text' => "Natural care for every member of your family. From nourishing hair oils to gentle skincare, NX Organics brings nature's best to your daily routine.",
+            'promo_button_text' => 'Explore Collection',
+            'promo_button_link' => '/shop',
+            'promo_image_1' => $u('photo-1556228720-195a672e8a03', 700),
+            'promo_image_2' => $u('photo-1608571423902-eed4a5ad8108', 500),
+
+            'collections_eyebrow' => 'Curated For You',
+            'collections_title' => 'Featured Collections',
+            'collections' => [
+                ['title' => 'Hair Care Collection', 'desc' => 'Nourish, strengthen, and revive your hair naturally.', 'image' => $u('photo-1526947425960-945c6e72858f'), 'link' => '/shop?category=hair-care'],
+                ['title' => 'Skin Care Collection', 'desc' => 'Gentle herbal care for a healthy, natural glow.', 'image' => $u('photo-1556228578-0d85b1a4d571'), 'link' => '/shop?category=skin-care'],
+                ['title' => 'Herbal Wellness Collection', 'desc' => 'Pure herbal goodness for your everyday wellness.', 'image' => $u('photo-1515377905703-c4788e51af15'), 'link' => '/shop?category=wellness'],
+            ],
+
+            'promise_eyebrow' => 'The NX Organics Difference',
+            'promise_title' => 'Natural care that feels',
+            'promise_title_accent' => 'premium',
+            'promise_text' => 'We believe self-care should be pure, gentle, and effective. Every NX Organics product is made with nature-inspired ingredients to bring you honest herbal care you can trust — for your hair, your skin, and your family.',
+            'promise_points' => [
+                ['text' => 'Thoughtfully selected herbal ingredients'],
+                ['text' => 'Gentle, chemical-free everyday formulas'],
+                ['text' => 'Quality you can see, feel, and trust'],
+            ],
+
+            'testimonials_eyebrow' => 'Testimonials',
+            'testimonials_title' => 'What Our Customers Say',
+            'testimonials_subtitle' => 'Real experiences from people who chose natural care',
+
+            'blog_eyebrow' => 'Our Journal',
+            'blog_title' => 'Latest from the Blog',
+            'blog_subtitle' => 'Tips and stories for natural living',
+
+            'newsletter_eyebrow' => 'Join Our Community',
+            'newsletter_title' => 'Stay Connected with Nature',
+            'newsletter_text' => 'Subscribe for new products, special offers, and natural wellness tips from NX Organics.',
+
+            'cta_eyebrow' => 'Ready to Glow Naturally?',
+            'cta_title' => 'Make Herbal Care Part of Your Routine',
+            'cta_text' => 'Shop NX Organics and bring home pure, nature-inspired products your family will love.',
+            'cta_primary_text' => 'Shop Now',
+            'cta_whatsapp_text' => 'Order on WhatsApp',
+
+            'instagram_title' => 'Follow Us on Instagram',
+            'instagram_subtitle' => 'Join our natural beauty community',
+            'instagram_images' => array_map(fn ($id) => ['image' => $u($id, 500)], [
+                'photo-1608248543803-ba4f8c70ae0b', 'photo-1556228578-0d85b1a4d571', 'photo-1526947425960-945c6e72858f',
+                'photo-1471193945509-9ad0617afabf', 'photo-1556228720-195a672e8a03', 'photo-1608571423902-eed4a5ad8108',
+            ]),
+        ];
+    }
+
+    /** Keys whose value is structured (stored as JSON). */
+    public static function arrayKeys(): array
+    {
+        return array_keys(array_filter(self::all(), 'is_array'));
+    }
+}
