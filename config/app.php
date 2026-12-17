@@ -123,4 +123,20 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | One-time web setup (shared hosting / cPanel)
+    |--------------------------------------------------------------------------
+    | Visiting /run-setup?token=... runs migrations, storage link, admin creation
+    | and caching. Disabled unless SETUP_TOKEN is set (min. 20 characters).
+    */
+
+    'setup' => [
+        'token' => env('SETUP_TOKEN'),
+        'admin_email' => env('ADMIN_EMAIL'),
+        'admin_password' => env('ADMIN_PASSWORD'),
+        'admin_name' => env('ADMIN_NAME', 'Admin'),
+        'seed_demo' => env('SEED_DEMO', false),
+    ],
+
 ];

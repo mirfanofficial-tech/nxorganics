@@ -24,3 +24,5 @@ yarn-error.log
 .env.docker
 /database/*.sqlite
 /query
+/deploy
+*.zip
