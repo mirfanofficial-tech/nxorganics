@@ -701,6 +701,88 @@
         .search-panel__form input:focus{border-color:#0B8A44;box-shadow:0 0 0 .2rem rgba(11,138,68,.12);background:#fff}
         .search-panel__close{border:0;background:none;font-size:28px;line-height:1;color:#5d7066;padding:0 6px}
         button.nav-icon{padding:0;cursor:pointer}
+
+        /* ---- Policy pages & footer links ---- */
+        .pg-side{position:sticky;top:100px;background:#fff;border:1px solid #eef1ee;border-radius:20px;padding:22px;box-shadow:0 14px 34px -26px rgba(0,42,28,.4)}
+        .pg-side__title{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:#002A1C;margin-bottom:12px}
+        .pg-side ul{list-style:none;padding:0;margin:0 0 18px}
+        .pg-side li a{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;color:#3d4d43;font-size:14.5px;font-weight:500;transition:.2s}
+        .pg-side li a i{font-style:normal;color:#9bb0a3;transition:.2s}
+        .pg-side li a:hover{background:#f1f7f3;color:#0B8A44}.pg-side li a:hover i{transform:translateX(3px);color:#0B8A44}
+        .pg-side li a.active{background:#FFF1E6;color:#002A1C;font-weight:700}.pg-side li a.active i{color:#FF5000}
+        .pg-side__help{background:linear-gradient(160deg,#FFF9F2,#FFF1E0);border:1px solid #f0e4d4;border-radius:14px;padding:16px;font-size:13px;color:#5d7066}
+        .pg-side__help b{display:block;color:#002A1C;font-size:14px;margin-bottom:2px}
+        .pg-meta{font-size:12.5px;color:#7a8a80;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid #eef1ee}
+        .pg-content h2:first-of-type{margin-top:0}
+        .pg-content h2{padding-top:6px}
+        .footer-links a,.footer-contact a{position:relative}
+        .footer-links a::before{content:"\203A";position:absolute;left:-14px;opacity:0;color:#FF8A4C;transition:.2s}
+        .footer-links a:hover{padding-left:6px}.footer-links a:hover::before{opacity:1;left:-4px}
+        .footer-links a:hover{transform:none}
+        .footer-legal{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}
+        .footer-legal a{color:#b8c9b8;font-size:13px}.footer-legal a:hover{color:#fff}
+        @media (max-width:991px){.pg-side{position:static}}
+
+        /* ---- Responsive pass ---- */
+        .newsletter-section+.final-cta,.promise-banner+.final-cta{padding-top:72px}
+        @media (max-width:575px){.newsletter-section+.final-cta,.promise-banner+.final-cta{padding-top:44px}.final-cta{padding-bottom:56px}}
+        .p-pricing{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+        .p-pricing .p-price,.p-pricing .p-old{white-space:nowrap}.p-pricing .p-old{margin-left:0}
+        .detail-tabs .nav-tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+        .detail-tabs .nav-tabs::-webkit-scrollbar{display:none}
+        .detail-tabs .nav-link{white-space:nowrap}
+        img,video,svg{max-width:100%}
+        table{max-width:100%}
+        .pg-content table,.page-content table{display:block;overflow-x:auto}
+        .pg-content img{height:auto;border-radius:12px}
+        @media (max-width:991px){
+            .section-head{margin-bottom:28px}
+            .promo-title,.newsletter-title{font-size:32px}
+        }
+        @media (max-width:575px){
+            html{-webkit-text-size-adjust:100%}
+            .section-title{font-size:30px}
+            .section-pad{padding:52px 0}
+            .container{padding-left:18px;padding-right:18px}
+            .btn-lg{padding:.7rem 1.2rem;font-size:16px}
+            /* last card of an odd grid spans the full row instead of sitting alone */
+            .row>.col-6:last-child:nth-child(odd){flex:0 0 100%;max-width:100%;width:100%}
+            .cat-card{height:230px}
+            .row>.col-6:last-child:nth-child(odd) .cat-card{height:200px}
+            .cat-card-overlay{padding:16px}
+            .cat-card-label{display:none}
+            .cat-card-title{font-size:22px;margin-bottom:8px}
+            .cat-card-link{padding:5px 12px;font-size:12px}
+            .benefit-card{padding:22px 12px}
+            .benefit-icon{width:60px;height:60px;border-radius:18px}
+            .trust-strip .ti{padding:14px 0;gap:10px;align-items:flex-start}
+            .trust-strip .ti-ic{flex:0 0 38px;height:38px;border-radius:12px}
+            .trust-strip .ti b{font-size:13px}.trust-strip .ti span{font-size:11.5px;display:block;line-height:1.35}
+            .footer-cta{padding:20px;border-radius:16px}.footer-cta h5{font-size:19px}
+            .footer-bottom{justify-content:center!important;text-align:center}
+            .footer-bottom>div{justify-content:center}
+            .cx-steps{gap:6px;flex-wrap:nowrap;font-size:12px}.cx-steps i{width:14px;flex:0 0 14px}
+            .cx-steps span{gap:5px;white-space:nowrap}.cx-steps b{width:22px;height:22px}
+            .cx-title{font-size:30px}
+            .cx-line{grid-template-columns:72px 1fr auto}
+            .cx-line__img img{width:72px;height:72px}
+            .cx-line__total{font-size:15px;align-self:center}
+            #place-order{font-size:16px;padding-left:12px;padding-right:12px}
+            .pg-hero{padding:40px 0 52px}
+            .ct-tile{padding:16px}
+            .bundle-body{padding:18px}
+            .bundle-name{font-size:21px}
+            .wa-float{width:50px;height:50px;right:14px}
+            .to-top{right:18px;bottom:150px}
+            .search-panel__form .btn{padding-left:14px;padding-right:14px}
+        }
+        @media (max-width:359px){
+            .container{padding-left:14px;padding-right:14px}
+            .section-title{font-size:27px}
+            .row>.col-6.reveal{max-width:100%;flex:0 0 100%}
+            .cx-line{grid-template-columns:64px 1fr auto}.cx-line__img img{width:64px;height:64px}
+        }
+        @media (hover:none){.product-card:hover,.bundle-card:hover,.cat-card:hover,.benefit-card:hover,.testimonial-card:hover,.blog-card:hover{transform:none}}
     </style>
     @stack('head')
 </head>
@@ -859,7 +941,14 @@
             </div>
         </div>
         <div class="footer-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <div>&copy; {{ date('Y') }} {{ $settings['site_name'] }}. All rights reserved.</div>
+            <div class="d-flex align-items-center gap-4 flex-wrap">
+                <span>&copy; {{ date('Y') }} {{ $settings['site_name'] }}. All rights reserved.</span>
+                <nav class="footer-legal" aria-label="Legal">
+                    <a href="{{ url('/page/privacy-policy') }}">Privacy</a>
+                    <a href="{{ url('/page/terms-and-conditions') }}">Terms</a>
+                    <a href="{{ url('/page/shipping-policy') }}">Shipping</a>
+                </nav>
+            </div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="pay-pill">Cash on Delivery</span>
                 <span class="pay-pill">Bank Transfer</span>

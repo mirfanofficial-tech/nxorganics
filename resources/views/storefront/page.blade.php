@@ -10,13 +10,48 @@
     </div>
 </div>
 
+@php
+    // Policy pages repeat their title as the first heading; the hero already shows it, so drop the duplicate.
+    $norm = fn ($t) => strtolower(trim(preg_replace('/\s+/', ' ', str_replace('&', 'and', html_entity_decode(strip_tags($t))))));
+    $body = (string) $page->content;
+    if (!$isAbout && preg_match('#^\s*<h[1-2][^>]*>(.*?)</h[1-2]>#is', $body, $m) && $norm($m[1]) === $norm($page->title)) {
+        $body = preg_replace('#^\s*<h[1-2][^>]*>.*?</h[1-2]>#is', '', $body, 1);
+    }
+@endphp
 <div class="section-pad pt-5">
     <div class="container">
+        @if($isAbout)
         <div class="row justify-content-center">
-            <div class="col-lg-{{ $isAbout ? '9' : '8' }} reveal">
+            <div class="col-lg-9 reveal">
                 <article class="pg-content">{!! $page->content !!}</article>
             </div>
         </div>
+        @else
+        <div class="row g-4 g-lg-5">
+            <aside class="col-lg-3 order-lg-1 order-2 reveal">
+                <div class="pg-side">
+                    <div class="pg-side__title">Help &amp; policies</div>
+                    <ul>
+                        @foreach($supportMenu as $mi)
+                            @php $href = \App\Support\Media::link($mi->url); @endphp
+                            <li><a href="{{ $href }}" class="{{ url()->current() === $href ? 'active' : '' }}"><span>{{ $mi->title }}</span><i>&rsaquo;</i></a></li>
+                        @endforeach
+                    </ul>
+                    <div class="pg-side__help">
+                        <b>Still need help?</b>
+                        <span>Our team replies quickly on WhatsApp and phone.</span>
+                        <a href="{{ route('contact') }}" class="btn btn-nx btn-sm w-100 mt-2">Contact us</a>
+                    </div>
+                </div>
+            </aside>
+            <div class="col-lg-9 order-lg-2 order-1 reveal">
+                <article class="pg-content">
+                    <div class="pg-meta"><span>Last updated {{ $page->updated_at?->format('d M Y') }}</span></div>
+                    {!! $body !!}
+                </article>
+            </div>
+        </div>
+        @endif
     </div>
 </div>
 
