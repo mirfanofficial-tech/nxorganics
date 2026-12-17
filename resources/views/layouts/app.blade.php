@@ -559,8 +559,8 @@
         .site-header.scrolled{box-shadow:0 10px 30px -18px rgba(0,42,28,.35)}
         .site-header .brand-logo{height:56px}
         .site-header .navbar-nav .nav-link{position:relative;font-weight:600;font-size:14.5px;padding:.9rem 1.05rem!important;letter-spacing:.1px}
-        .site-header .navbar-nav .nav-link::after{content:"";position:absolute;left:1.05rem;right:1.05rem;bottom:.45rem;height:2px;border-radius:2px;background:#FF5000;transform:scaleX(0);transform-origin:left;transition:transform .25s}
-        .site-header .navbar-nav .nav-link:hover::after,.site-header .navbar-nav .nav-link.active::after{transform:scaleX(1)}
+        .site-header .navbar-nav .nav-link::before{content:"";position:absolute;left:1.05rem;right:1.05rem;bottom:.45rem;height:2px;border-radius:2px;background:#FF5000;transform:scaleX(0);transform-origin:left;transition:transform .25s}
+        .site-header .navbar-nav .nav-link:hover::before,.site-header .navbar-nav .nav-link.active::before{transform:scaleX(1)}
         .site-header .dropdown-toggle::after{margin-left:.4em;vertical-align:.15em}
         .site-header .dropdown-menu{margin-top:.4rem;min-width:220px;border:1px solid var(--nx-border)!important;box-shadow:0 22px 40px -20px rgba(0,42,28,.35)!important}
         .site-header .dropdown-item{font-size:14px;font-weight:500;padding:.5rem .8rem}
@@ -570,7 +570,7 @@
         .search-form .form-control{background:#f5f8f6;border-color:#e6ece8}
         .search-form .btn{background:#0B8A44;border-color:#0B8A44;color:#fff}
         .search-form .btn:hover{background:#087a3b}
-        @media (max-width:991px){.site-header .navbar-collapse{padding:12px 0 16px;border-top:1px solid var(--nx-border);margin-top:8px}.site-header .navbar-nav .nav-link::after{display:none}}
+        @media (max-width:991px){.site-header .navbar-collapse{padding:12px 0 16px;border-top:1px solid var(--nx-border);margin-top:8px}.site-header .navbar-nav .nav-link::before{display:none}}
 
         .trust-strip{padding-bottom:30px;background:#f3f8f4;border-top:1px solid #e3eee6}
         .trust-strip .ti{display:flex;align-items:center;gap:14px;padding:22px 0}
@@ -681,6 +681,18 @@
         .bundle-youSave{display:inline-block;margin-top:4px;background:#e8f4ec;color:#0B8A44;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:20px}
         .shop-bundles__head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
         .shop-bundles__head h3{font-size:26px;color:#002A1C;margin:0}.shop-bundles__head span{color:#5d7066;font-size:14px}
+
+        /* ---- Header fixes ---- */
+        @media (max-width:767px){
+            .announcement .ann-right{display:none!important}
+            .announcement .container>div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;text-align:center}
+            .announcement .d-md-inline{display:none!important}
+        }
+        @media (max-width:991px){
+            .site-header .navbar-collapse .d-flex{padding-top:10px}
+            .site-header .navbar-nav .nav-link{padding:.7rem .25rem!important;font-size:16px}
+            .site-header .navbar-nav .dropdown-menu{box-shadow:none!important;border:0!important;background:#f5f8f6;margin:0 0 6px}
+        }
     </style>
     @stack('head')
 </head>
@@ -708,9 +720,15 @@
             <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('home') }}">
                 <img src="{{ \App\Support\Media::url($settings['site_logo'] ?? '', asset('images/nx-logo.png')) }}" alt="{{ $settings['site_name'] }}" class="brand-logo">
             </a>
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+            <div class="d-flex align-items-center gap-2 d-lg-none ms-auto">
+                <a class="nav-icon" href="{{ route('cart') }}" aria-label="Cart" title="Cart">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 8V6a6 6 0 1 1 12 0v2"/><path d="M3 8h18l-1 13H4L3 8z"/></svg>
+                    <span class="cart-badge">{{ collect(session('cart',[]))->sum() }}</span>
+                </a>
+                <button class="navbar-toggler border-0 px-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0 align-items-lg-center">
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('home')?'active':'' }}" href="{{ route('home') }}">Home</a></li>
@@ -740,7 +758,7 @@
                     <a class="nav-icon" href="{{ route('track.order') }}" aria-label="Account" title="Track Order / Account">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
                     </a>
-                    <a class="nav-icon" href="{{ route('cart') }}" aria-label="Cart" title="Cart">
+                    <a class="nav-icon d-none d-lg-inline-flex" href="{{ route('cart') }}" aria-label="Cart" title="Cart">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 8V6a6 6 0 1 1 12 0v2"/><path d="M3 8h18l-1 13H4L3 8z"/></svg>
                         <span class="cart-badge">{{ collect(session('cart',[]))->sum() }}</span>
                     </a>

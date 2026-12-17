@@ -34,8 +34,8 @@ class MenuItem extends Model
     public static function defaults(): array
     {
         return [
-            'header' => [['About', '/page/about-us'], ['Blog', '/blog'], ['Contact', '/contact']],
-            'footer' => [['Home', '/'], ['Shop', '/shop'], ['About Us', '/page/about-us'], ['Blog', '/blog'], ['Contact', '/contact']],
+            'header' => [['Bundles', '/bundles'], ['About', '/page/about-us'], ['Blog', '/blog'], ['Contact', '/contact']],
+            'footer' => [['Home', '/'], ['Shop', '/shop'], ['Bundles', '/bundles'], ['About Us', '/page/about-us'], ['Blog', '/blog'], ['Contact', '/contact']],
             'support' => [['Track Order', '/track-order'], ['Shipping Policy', '/page/shipping-policy'], ['Return & Privacy', '/page/privacy-policy'], ['Terms & Conditions', '/page/terms-and-conditions'], ['FAQs / Contact', '/contact']],
         ];
     }

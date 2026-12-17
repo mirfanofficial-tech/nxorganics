@@ -78,17 +78,6 @@
                         <a href="{{ route('shop', array_filter(['category' => request('category')])) }}" class="chip chip-clear">Clear all</a>
                     </div>
                 @endif
-                @if(($bundles ?? collect())->count())
-                    <div class="shop-bundles" id="bundles">
-                        <div class="shop-bundles__head reveal"><h3>Value Bundles</h3><span>Save more when you buy together</span><a href="{{ route('bundles') }}" class="ms-auto cx-link">See all bundles &rarr;</a></div>
-                        <div class="row g-4 mb-5">
-                            @foreach($bundles as $bundle)
-                                @include('storefront.partials.bundle-card', ['bundle' => $bundle, 'col' => 'col-md-6 col-xl-4'])
-                            @endforeach
-                        </div>
-                        <div class="shop-bundles__head reveal"><h3>All Products</h3></div>
-                    </div>
-                @endif
                 <div class="row g-4">
                     @forelse($products as $product)
                         @include('storefront.partials.product-card', ['product'=>$product])

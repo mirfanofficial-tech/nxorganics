@@ -44,14 +44,38 @@ class StorefrontController extends Controller
     {
         $settings = $this->settings();
         $query = Bundle::live()->with('items.product');
+
         if ($q = trim((string) $request->q)) $query->where('name', 'like', '%'.addcslashes($q, '%_\\').'%');
+
+        // Category: bundles that contain at least one product from that category.
+        $currentCategory = null;
+        if ($request->category) {
+            $currentCategory = Category::where('slug', $request->category)->where('is_active', true)->first();
+            $query->whereHas('items.product', fn ($p) => $p->whereHas('category', fn ($c) => $c->where('slug', $request->category)));
+        }
+        if (is_numeric($request->min_price)) $query->where('price', '>=', (float) $request->min_price);
+        if (is_numeric($request->max_price)) $query->where('price', '<=', (float) $request->max_price);
+        if ($request->boolean('in_stock')) {
+            $query->whereDoesntHave('items.product', fn ($p) => $p->where('is_active', false)->orWhere(fn ($x) => $x->where('track_stock', true)->whereColumn('products.stock', '<', 'bundle_items.quantity')));
+        }
+
         match ($request->sort) {
             'price_low' => $query->orderBy('price'),
             'price_high' => $query->orderByDesc('price'),
+            'name' => $query->orderBy('name'),
             default => $query->orderBy('sort_order')->latest('id'),
         };
         $bundles = $query->get();
-        return view('storefront.bundles', compact('settings', 'bundles'));
+
+        // Sidebar: categories that actually appear in live bundles, with counts.
+        $all = Bundle::live()->with('items.product')->get();
+        $categories = Category::where('is_active', true)->orderBy('sort_order')->get()->map(function ($c) use ($all) {
+            $c->bundles_count = $all->filter(fn ($b) => $b->items->contains(fn ($i) => $i->product?->category_id === $c->id))->count();
+            return $c;
+        })->filter(fn ($c) => $c->bundles_count > 0)->values();
+        $priceMax = (int) ceil((float) $all->max('price'));
+
+        return view('storefront.bundles', compact('settings', 'bundles', 'categories', 'currentCategory', 'priceMax', 'all'));
     }
 
     public function blogIndex()
@@ -111,14 +135,7 @@ class StorefrontController extends Controller
         $products = $query->paginate($perPage)->withQueryString();
         $categories = Category::where('is_active', true)->orderBy('sort_order')->get();
         $priceMax = (int) ceil((float) Product::where('is_active', true)->max('price'));
-        // Bundles are shown above the products on the first page when no product-only filter is active.
-        $bundles = collect();
-        if ($products->currentPage() === 1 && !$request->category && !$request->filled('min_price') && !$request->filled('max_price') && !$request->boolean('sale')) {
-            $bq = Bundle::live()->with('items.product')->orderBy('sort_order')->latest('id');
-            if ($q = trim((string) $request->q)) $bq->where('name', 'like', '%'.addcslashes($q, '%_\\').'%');
-            $bundles = $bq->get();
-        }
-        return view('storefront.shop', compact('settings', 'products', 'categories', 'currentCategory', 'priceMax', 'bundles'));
+        return view('storefront.shop', compact('settings', 'products', 'categories', 'currentCategory', 'priceMax'));
     }
 
     public function product($slug)
