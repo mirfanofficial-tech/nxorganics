@@ -1,0 +1,55 @@
+# Deploying NX Organics to cPanel
+
+Requirements: PHP 8.2+ (8.3 recommended), MySQL, and the PHP extensions
+`intl, mbstring, pdo_mysql, zip, gd, fileinfo, curl`.
+
+## 1. Prepare cPanel
+1. **Select PHP Version** → PHP 8.3 → enable the extensions above.
+2. **MySQL® Databases** → create a database + user → add the user to the database with *All Privileges*.
+3. Optional but recommended: **Domains** → set the domain's *Document Root* to `nxorganics/public`.
+
+## 2. Upload
+Upload `nxorganics-deploy.zip` to your home folder (not inside `public_html`), then
+**File Manager → Extract** into a folder such as `/home/USERNAME/nxorganics`.
+The zip already contains `vendor/`, so no Composer is needed.
+
+*If you cannot change the document root*, extract the zip **into `public_html`** instead.
+The included root `.htaccess` sends all traffic to `public/` and keeps `.env`, `vendor/` and `storage/` unreachable.
+
+## 3. Configure
+1. Copy `.env.cpanel.example` to `.env` (File Manager → Copy/Rename).
+2. Edit `.env`: set `APP_URL`, the three `DB_*` values, and the **setup values**:
+   `SETUP_TOKEN` (long random string), `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+3. Make sure these folders are writable (permission **775**): `storage/` (recursive) and `bootstrap/cache/`.
+
+## 4. Run setup (in the browser)
+Open:
+
+    https://YOURDOMAIN.com/run-setup?token=YOUR_SETUP_TOKEN
+
+The page runs, in order: checks (PHP, extensions, permissions, database) → APP_KEY → database migrations →
+storage link → admin panel assets → admin user → config/route/view caches. Every step shows OK / WARN / FAIL.
+Fix any red items and reload. On success the setup **locks itself** (`storage/app/setup.lock`).
+
+Then **delete** `SETUP_TOKEN`, `ADMIN_PASSWORD` and `SEED_DEMO` from `.env` (this switches the page off) and sign in at `/admin`.
+
+If the *storage link* step warns (some hosts block symlinks), create it in cPanel Terminal:
+`ln -s ../storage/app/public public/storage` (run from the project folder), or copy `storage/app/public` to `public/storage`.
+
+## 5. Go live checklist
+- Enable the free SSL certificate (cPanel → SSL/TLS Status → Run AutoSSL), and keep `APP_URL` on `https://`.
+- Admin → Settings: business details, logo and favicon, shipping, WhatsApp number.
+- Delete `setup.php`, `check_sqlite.php`, `test_*.php` if present.
+- Never leave `APP_DEBUG=true` on a live site.
+
+## Updating later
+Upload the changed files, add `SETUP_TOKEN` back to `.env`, and open:
+
+    https://YOURDOMAIN.com/run-setup?token=YOUR_SETUP_TOKEN&task=update
+
+(runs migrations and rebuilds caches). Remove `SETUP_TOKEN` again afterwards.
+
+## Security notes
+- `/run-setup` answers **404** unless `SETUP_TOKEN` (20+ chars) is set and correct.
+- It never prints passwords or keys, and the first-install task locks itself after success.
+- Keep `.env` out of any public repository (it is already git-ignored).

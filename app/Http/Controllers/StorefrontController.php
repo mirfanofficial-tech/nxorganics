@@ -81,8 +81,14 @@ class StorefrontController extends Controller
     public function blogIndex()
     {
         $settings = $this->settings();
-        $posts = Blog::published()->orderBy('sort_order')->latest('id')->paginate(9);
-        return view('storefront.blog', compact('settings', 'posts'));
+        $q = trim((string) request('q'));
+        $query = Blog::published()->orderBy('sort_order')->latest('id');
+        if ($q !== '') {
+            $like = '%'.addcslashes($q, '%_\\').'%';
+            $query->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('excerpt', 'like', $like)->orWhere('content', 'like', $like));
+        }
+        $posts = $query->paginate(9)->withQueryString();
+        return view('storefront.blog', compact('settings', 'posts', 'q'));
     }
 
     public function blogShow($slug)
@@ -90,7 +96,8 @@ class StorefrontController extends Controller
         $settings = $this->settings();
         $post = Blog::published()->where('slug', $slug)->firstOrFail();
         $more = Blog::published()->where('id', '!=', $post->id)->latest('id')->take(3)->get();
-        return view('storefront.blog-show', compact('settings', 'post', 'more'));
+        $products = \App\Models\Product::withRating()->with('category')->where('is_active', true)->where('is_featured', true)->latest()->take(4)->get();
+        return view('storefront.blog-show', compact('settings', 'post', 'more', 'products'));
     }
 
     public function newsletterSubscribe(Request $request)
