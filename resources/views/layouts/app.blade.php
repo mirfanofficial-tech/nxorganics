@@ -693,6 +693,14 @@
             .site-header .navbar-nav .nav-link{padding:.7rem .25rem!important;font-size:16px}
             .site-header .navbar-nav .dropdown-menu{box-shadow:none!important;border:0!important;background:#f5f8f6;margin:0 0 6px}
         }
+
+        .search-panel{border-top:1px solid var(--nx-border);background:#fff;padding:12px 0}
+        .search-panel[hidden]{display:none}
+        .search-panel__form{display:flex;gap:10px;align-items:center}
+        .search-panel__form input{flex:1;border:1px solid #e3e9e5;background:#f5f8f6;border-radius:30px;padding:.65rem 1.1rem;font-size:15px;outline:0}
+        .search-panel__form input:focus{border-color:#0B8A44;box-shadow:0 0 0 .2rem rgba(11,138,68,.12);background:#fff}
+        .search-panel__close{border:0;background:none;font-size:28px;line-height:1;color:#5d7066;padding:0 6px}
+        button.nav-icon{padding:0;cursor:pointer}
     </style>
     @stack('head')
 </head>
@@ -721,6 +729,7 @@
                 <img src="{{ \App\Support\Media::url($settings['site_logo'] ?? '', asset('images/nx-logo.png')) }}" alt="{{ $settings['site_name'] }}" class="brand-logo">
             </a>
             <div class="d-flex align-items-center gap-2 d-lg-none ms-auto">
+                <button class="nav-icon" type="button" data-search-toggle aria-label="Search" title="Search"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
                 <a class="nav-icon" href="{{ route('cart') }}" aria-label="Cart" title="Cart">
                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 8V6a6 6 0 1 1 12 0v2"/><path d="M3 8h18l-1 13H4L3 8z"/></svg>
                     <span class="cart-badge">{{ collect(session('cart',[]))->sum() }}</span>
@@ -752,9 +761,7 @@
                             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
                         </button>
                     </form>
-                    <a class="nav-icon" href="{{ route('shop') }}" aria-label="Search" title="Search">
-                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                    </a>
+                    <button class="nav-icon d-none d-lg-inline-flex d-xl-none" type="button" data-search-toggle aria-label="Search" title="Search"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
                     <a class="nav-icon" href="{{ route('track.order') }}" aria-label="Account" title="Track Order / Account">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
                     </a>
@@ -766,6 +773,15 @@
             </div>
         </div>
     </nav>
+    <div class="search-panel" id="searchPanel" hidden>
+        <div class="container">
+            <form action="{{ route('shop') }}" method="GET" role="search" class="search-panel__form">
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search products..." aria-label="Search products" autocomplete="off">
+                <button type="submit" class="btn btn-nx">Search</button>
+                <button type="button" class="search-panel__close" data-search-toggle aria-label="Close search">&times;</button>
+            </form>
+        </div>
+    </div>
 </header>
 
 @if(session('success'))<div class="container mt-3"><div class="alert alert-success mb-0">{{ session('success') }}</div></div>@endif
@@ -874,6 +890,7 @@
 })();
 </script>
 <script>(()=>{const h=document.querySelector('.site-header'),t=document.getElementById('toTop');const f=()=>{h.classList.toggle('scrolled',scrollY>8);t.classList.toggle('show',scrollY>600)};addEventListener('scroll',f,{passive:true});f();t.onclick=()=>scrollTo({top:0,behavior:'smooth'})})();</script>
+<script>(()=>{const p=document.getElementById('searchPanel');if(!p)return;document.querySelectorAll('[data-search-toggle]').forEach(b=>b.addEventListener('click',()=>{p.hidden=!p.hidden;if(!p.hidden){p.querySelector('input').focus();}}));document.addEventListener('keydown',e=>{if(e.key==='Escape')p.hidden=true});})();</script>
     @stack('scripts')
 </body>
 </html>
