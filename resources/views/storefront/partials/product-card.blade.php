@@ -29,7 +29,7 @@
                     <span class="p-price">Rs. {{ number_format($product->display_price) }}</span>
                     @if($onSale)<span class="p-old">Rs. {{ number_format($product->price) }}</span>@endif
                 </div>
-                <form action="{{ route('cart.add') }}" method="POST" class="mt-3">
+                <form action="{{ route('cart.add') }}" method="POST" class="mt-3" data-cart-add>
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->id }}">
                     <button class="btn btn-nx btn-sm w-100" {{ $out ? 'disabled' : '' }}>{{ $out ? 'Out of Stock' : 'Add to Cart' }}</button>

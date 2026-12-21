@@ -8,6 +8,7 @@ Route::get('/shop', [StorefrontController::class, 'shop'])->name('shop');
 Route::get('/product/{slug}', [StorefrontController::class, 'product'])->name('product');
 Route::post('/product/{slug}/review', [StorefrontController::class, 'submitReview'])->middleware('throttle:5,1')->name('product.review');
 Route::get('/cart', [StorefrontController::class, 'cart'])->name('cart');
+Route::get('/cart/drawer', [StorefrontController::class, 'cartDrawer'])->name('cart.drawer');
 Route::post('/cart/add', [StorefrontController::class, 'addToCart'])->name('cart.add');
 Route::post('/cart/coupon', [StorefrontController::class, 'applyCoupon'])->middleware('throttle:20,1')->name('cart.coupon');
 Route::post('/cart/coupon/remove', [StorefrontController::class, 'removeCoupon'])->name('cart.coupon.remove');

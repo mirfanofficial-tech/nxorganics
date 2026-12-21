@@ -301,14 +301,14 @@ class StorefrontController extends Controller
         $data = $request->validate(['product_id' => 'nullable|integer', 'bundle_id' => 'nullable|integer', 'qty' => 'nullable|integer|min:1|max:99']);
         if (!empty($data['bundle_id'])) {
             $p = Bundle::with('items.product')->where('id', $data['bundle_id'])->where('is_active', true)->first();
-            if (!$p || $p->items->isEmpty()) return back()->with('error', 'This bundle is not available.');
+            if (!$p || $p->items->isEmpty()) return $this->cartResponse($request, false, 'This bundle is not available.');
             $max = $p->available(); $key = 'b'.$p->id;
         } else {
             $p = Product::where('id', $data['product_id'] ?? 0)->where('is_active', true)->first();
-            if (!$p) return back()->with('error', 'This product is not available.');
+            if (!$p) return $this->cartResponse($request, false, 'This product is not available.');
             $max = $this->available($p); $key = (string) $p->id;
         }
-        if ($max === 0) return back()->with('error', "{$p->name} is out of stock.");
+        if ($max === 0) return $this->cartResponse($request, false, "{$p->name} is out of stock.");
 
         $cart = session('cart', []);
         $want = ($cart[$key] ?? 0) + ($data['qty'] ?? 1);
@@ -316,8 +316,41 @@ class StorefrontController extends Controller
         $cart[$key] = $qty;
         session(['cart' => $cart]);
 
-        if ($qty < $want) return back()->with('error', "Only {$max} of {$p->name} available — cart set to {$qty}.");
-        return back()->with('success', 'Product added to cart.');
+        if ($qty < $want) return $this->cartResponse($request, false, "Only {$max} of {$p->name} available — cart set to {$qty}.", true);
+        return $this->cartResponse($request, true, 'Product added to cart.', true);
+    }
+
+    /** Cart drawer contents (HTML + counters) for AJAX refreshes. */
+    public function cartDrawer()
+    {
+        return response()->json($this->drawerPayload());
+    }
+
+    /** @return array{ok: bool, message: ?string, html: string, count: int, subtotal: float, total: float, notices: array} */
+    private function drawerPayload(array $extra = []): array
+    {
+        $settings = $this->settings();
+        [$items, $subtotal, $notices] = $this->cartLines();
+        $price = $this->pricing($subtotal, $settings);
+        if ($price['notice']) $notices[] = $price['notice'];
+        return array_merge([
+            'ok' => true,
+            'message' => null,
+            'html' => view('storefront.partials.cart-drawer-body', compact('items', 'subtotal', 'price', 'settings'))->render(),
+            'count' => (int) collect($items)->sum('qty'),
+            'subtotal' => $subtotal,
+            'total' => $price['total'],
+            'notices' => array_values(array_unique($notices)),
+        ], $extra);
+    }
+
+    /** Redirect with a flash message, or return the drawer payload for AJAX cart calls. */
+    private function cartResponse(Request $request, bool $ok, string $message, bool $open = false)
+    {
+        if ($request->wantsJson()) {
+            return response()->json($this->drawerPayload(['ok' => $ok, 'message' => $message, 'open' => $open]));
+        }
+        return back()->with($ok ? 'success' : 'error', $message);
     }
 
     public function updateCart(Request $request)
@@ -340,15 +373,15 @@ class StorefrontController extends Controller
             if ($qty <= 0) unset($cart[$id]); else $cart[$id] = $qty;
         }
         session(['cart' => $cart]);
-        return back()->with($notices ? 'error' : 'success', $notices ? implode(' ', $notices) : 'Cart updated.');
+        return $this->cartResponse($request, !$notices, $notices ? implode(' ', $notices) : 'Cart updated.');
     }
 
-    public function removeFromCart($id)
+    public function removeFromCart(Request $request, $id)
     {
         $cart = session('cart', []);
         unset($cart[$id]);
         session(['cart' => $cart]);
-        return back()->with('success', 'Item removed.');
+        return $this->cartResponse($request, true, 'Item removed.');
     }
 
     public function checkout()
