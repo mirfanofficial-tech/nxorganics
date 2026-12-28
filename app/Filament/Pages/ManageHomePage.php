@@ -51,10 +51,35 @@ class ManageHomePage extends Page implements HasForms
             ->schema($fields)->collapsible()->reorderableWithButtons()->defaultItems(0)->addActionLabel('Add')->columnSpanFull();
         $img = fn (string $k, string $label) => Forms\Components\FileUpload::make($k)->label($label)->image()->directory('home')->imageEditor()
             ->helperText('Leave empty to use the default image.');
+        // On/off switch stored as 'yes'/'no' (a plain boolean could not be saved reliably as "off").
+        $sw = fn (string $key, string $label, ?string $help = null) => Forms\Components\Toggle::make($key)->label($label)->helperText($help)
+            ->onColor('success')
+            ->formatStateUsing(fn ($state) => !in_array($state, ['no', '0', 0, false], true))
+            ->dehydrateStateUsing(fn ($state) => $state ? 'yes' : 'no');
         $sec = fn (string $title, string $icon, array $schema, int $cols = 1) => Forms\Components\Section::make($title)->icon($icon)->columns($cols)->columnSpanFull()->schema($schema);
 
         return $form->schema([
             Forms\Components\Tabs::make('Home')->persistTabInQueryString()->columnSpanFull()->tabs([
+                Forms\Components\Tabs\Tab::make('Sections on/off')->icon('heroicon-o-eye')->schema([
+                    $sec('Show or hide home page sections', 'heroicon-o-eye', [
+                        Forms\Components\Placeholder::make('sections_note')->hiddenLabel()->columnSpanFull()
+                            ->content('Switch a section off to remove it from the home page. Your content is kept, so you can switch it back on any time. Press Save changes after switching.'),
+                            $sw('show_hero', 'Hero banner', 'Main banner or slider at the top'),
+                            $sw('show_trust', 'Trust strip', 'Free shipping, Cash on Delivery… icons under the hero'),
+                            $sw('show_categories', 'Shop by category', 'Category cards'),
+                            $sw('show_why', 'Why choose us', 'Benefit cards'),
+                            $sw('show_bundles', 'Value bundles', 'Featured bundles (only shows when bundles exist)'),
+                            $sw('show_bestsellers', 'Best sellers', 'Featured products'),
+                            $sw('show_promo', 'Promo banner', 'Dark banner with two images'),
+                            $sw('show_collections', 'Featured collections', 'Collection cards'),
+                            $sw('show_promise', 'Signature promise', 'Promise banner'),
+                            $sw('show_testimonials', 'Customer reviews', 'Testimonials slider'),
+                            $sw('show_blog', 'Blog posts', 'Latest articles'),
+                            $sw('show_newsletter', 'Newsletter', 'Email sign-up'),
+                            $sw('show_consult', 'Doctor consultation', 'Book a consultation block'),
+                            $sw('show_instagram', 'Instagram gallery', 'Photo grid'),
+                    ], 2),
+                ]),
                 Forms\Components\Tabs\Tab::make('Hero')->icon('heroicon-o-sparkles')->schema([
                     Forms\Components\Placeholder::make('hero_note')->hiddenLabel()->columnSpanFull()
                         ->content('Used when no active Home Slider exists. Active sliders replace the hero image, title and button (manage them under Content → Home Sliders).'),
@@ -124,10 +149,31 @@ class ManageHomePage extends Page implements HasForms
                         $F::make('newsletter_eyebrow')->label('Small heading'), $F::make('newsletter_title')->label('Title'),
                         Forms\Components\Textarea::make('newsletter_text')->label('Text')->rows(2)->columnSpanFull(),
                     ], 2),
-                    $sec('Final call to action', 'heroicon-o-cursor-arrow-rays', [
-                        $F::make('cta_eyebrow')->label('Small heading'), $F::make('cta_title')->label('Title'),
-                        Forms\Components\Textarea::make('cta_text')->label('Text')->rows(2)->columnSpanFull(),
-                        $F::make('cta_primary_text')->label('Primary button text'), $F::make('cta_whatsapp_text')->label('WhatsApp button text'),
+                    $sec('Doctor consultation — heading', 'heroicon-o-calendar-days', [
+                        Forms\Components\Placeholder::make('consult_note')->hiddenLabel()->columnSpanFull()
+                            ->content('This section sits at the bottom of the home page. Phone, WhatsApp number and email come from Settings → Brand & contact.'),
+                        $F::make('consult_title')->label('Section title'),
+                        Forms\Components\Textarea::make('consult_subtitle')->label('Subtitle')->rows(2)->columnSpanFull(),
+                    ], 2),
+                    $sec('Doctor consultation — doctor card', 'heroicon-o-user-circle', [
+                        Forms\Components\FileUpload::make('doctor_photo')->label('Doctor photo')->image()->avatar()->directory('home')->imageEditor()->imageCropAspectRatio('1:1')
+                            ->helperText('Square photo works best. Leave empty to show a neutral avatar.')->columnSpanFull(),
+                        $F::make('doctor_name')->label('Name'), $F::make('doctor_specialty')->label('Specialty'),
+                        $F::make('doctor_qualification')->label('Qualifications')->columnSpanFull(),
+                        $F::make('consult_mode_title')->label('Consultation type'), $F::make('consult_mode_text')->label('Consultation note'),
+                        $sw('consult_profile_show', 'Show "View Profile" button'),
+                        $F::make('consult_profile_text')->label('Profile button text'),
+                        $F::make('consult_profile_link')->label('Profile button link')->prefixIcon('heroicon-o-link')->helperText('A page on your site such as /page/about-us, or a full https:// link.'),
+                        $F::make('consult_book_text')->label('Appointment button text'),
+                        $F::make('consult_book_link')->label('Appointment button link')->prefixIcon('heroicon-o-link')->helperText('Leave empty to open WhatsApp with a ready-made message.')->columnSpanFull(),
+                    ], 2),
+                    $sec('Doctor consultation — advice card', 'heroicon-o-chat-bubble-left-right', [
+                        $F::make('consult_advice_title')->label('Title')->columnSpanFull(),
+                        Forms\Components\Textarea::make('consult_advice_text')->label('Text')->rows(3)->columnSpanFull()
+                            ->helperText('Type {phone} to insert your phone number automatically.'),
+                        $F::make('consult_hours')->label('Opening hours')->columnSpanFull(),
+                        $F::make('consult_whatsapp_text')->label('WhatsApp button text'), $F::make('consult_call_text')->label('Call button text'),
+                        $F::make('consult_shop_text')->label('Shop button text'),
                     ], 2),
                     $sec('Instagram', 'heroicon-o-camera', [
                         $F::make('instagram_handle')->label('Handle')->prefix('@'), $F::make('instagram_title')->label('Title'),

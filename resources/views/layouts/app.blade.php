@@ -906,6 +906,49 @@
             .hero-indicators .active{width:26px;opacity:1;background:#fff}
         }
         @media (max-width:359px){.hero-title{font-size:23px}.hero .col-lg-6.reveal>.d-flex .btn{font-size:12.5px;padding-left:4px!important;padding-right:4px!important}}
+
+        /* ---- Doctor consultation ---- */
+        .consult{position:relative;padding:8px 0 88px;overflow:hidden}
+        .consult::before{content:"";position:absolute;inset:0;background:url('{{ asset('images/nx-logo.png') }}') center 70%/520px auto no-repeat;opacity:.05;pointer-events:none}
+        .consult .container{position:relative}
+        .consult-head h2{font-family:'Manrope',sans-serif;font-weight:800;font-size:34px;color:#002A1C;margin:0 0 8px;letter-spacing:-.01em}
+        .consult-head p{color:#6b7a70;font-size:15px;max-width:520px;margin:0 0 28px}
+        .consult-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;align-items:stretch}
+        .consult-card{background:#fff;border:1px solid #efe6d8;border-radius:26px;padding:28px;box-shadow:0 22px 50px -30px rgba(0,42,28,.45);display:flex;flex-direction:column;gap:20px}
+        .consult-card--dark{background:linear-gradient(150deg,#0b4a2a 0%,#002A1C 100%);border-color:#0b4a2a;color:#d6e8dc;box-shadow:0 26px 54px -28px rgba(0,42,28,.8);justify-content:center}
+        .doc{display:flex;align-items:center;gap:18px}
+        .doc-photo{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 3px #FF5000;flex:0 0 76px;background:#e8f1ec}
+        .doc-name{font-family:'Manrope',sans-serif;font-weight:800;font-size:19px;color:#002A1C;line-height:1.25}
+        .doc-spec{font-size:15px;color:#33433a;font-weight:500;margin-top:2px}
+        .doc-qual{font-size:13px;color:#0B8A44;font-weight:700;margin-top:2px}
+        .consult-mode{display:flex;align-items:center;gap:14px;border:2px solid #efe3d2;background:#FFFBF5;border-radius:16px;padding:16px 18px}
+        .consult-mode__ic{color:#FF5000;flex:0 0 auto;display:inline-flex}
+        .consult-mode b{display:block;font-family:'Manrope',sans-serif;font-size:16px;color:#002A1C}
+        .consult-mode span:not(.consult-mode__ic){display:block;font-size:13px;color:#7a8a80;margin-top:1px}
+        .consult-actions{display:flex;gap:12px;margin-top:auto}
+        .consult-actions--wrap{flex-wrap:wrap;margin-top:6px}
+        .cbtn{display:inline-flex;align-items:center;justify-content:center;padding:13px 26px;border-radius:40px;font-weight:700;font-size:14.5px;text-decoration:none;transition:.25s;border:2px solid transparent;text-align:center}
+        .consult-actions:not(.consult-actions--wrap) .cbtn{flex:1}
+        .cbtn-outline{border-color:#002A1C;color:#002A1C;background:#fff}.cbtn-outline:hover{background:#002A1C;color:#fff}
+        .cbtn-dark{background:#002A1C;color:#fff}.cbtn-dark:hover{background:#0B8A44;color:#fff}
+        .cbtn-wa{background:#19c463;color:#fff}.cbtn-wa:hover{background:#12a652;color:#fff}
+        .cbtn-light{background:#fff;color:#002A1C}.cbtn-light:hover{background:#FFE7D6;color:#002A1C}
+        .consult-card--dark h3{font-family:'Manrope',sans-serif;font-weight:800;font-size:24px;color:#fff;margin:0}
+        .consult-card--dark p{margin:0;font-size:15px;line-height:1.75;color:#cfe3d6}
+        .consult-info{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+        .consult-info li{display:flex;align-items:center;gap:12px;font-size:14.5px;color:#fff}
+        .consult-info li span{width:34px;height:34px;border-radius:50%;background:#FF5000;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px}
+        .consult-info a{color:#fff;text-decoration:none;word-break:break-all}
+        @media (max-width:991px){.consult-grid{grid-template-columns:1fr}.consult-head h2{font-size:30px}}
+        @media (max-width:575px){
+            .consult{padding-bottom:56px}
+            .consult-card{padding:20px;border-radius:22px}
+            .consult-actions:not(.consult-actions--wrap){flex-direction:column}
+            .consult-actions--wrap .cbtn{flex:1 1 calc(50% - 6px);padding-left:10px;padding-right:10px}
+            .consult-actions--wrap .cbtn-wa{flex-basis:100%}
+            .doc-photo{width:64px;height:64px;flex-basis:64px}
+            .consult-head h2{font-size:27px}
+        }
     </style>
     @stack('head')
 </head>

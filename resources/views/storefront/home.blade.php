@@ -2,6 +2,7 @@
 
 @section('content')
 {{-- Hero (HomeSlider rows when active, otherwise the Hero settings) --}}
+@php $on = fn (string $k) => ($settings['show_'.$k] ?? 'yes') !== 'no'; @endphp
 @php
 $slides = $sliders->count()
     ? $sliders->map(fn($sl) => [
@@ -14,6 +15,7 @@ $slides = $sliders->count()
         'image' => \App\Support\Media::url($settings['hero_image']), 'btn' => $settings['hero_primary_text'], 'link' => \App\Support\Media::link($settings['hero_primary_link']),
     ]];
 @endphp
+@if($on('hero'))
 <section class="hero position-relative overflow-hidden">
     <div class="hero-leaf hero-leaf-1"></div>
     <div class="hero-leaf hero-leaf-2"></div>
@@ -68,9 +70,10 @@ $slides = $sliders->count()
         @endif
     </div>
 </section>
+@endif
 
 {{-- Trust strip --}}
-@if(!empty($settings['trust_strip']))
+@if($on('trust') && !empty($settings['trust_strip']))
 <div class="trust-strip">
     <div class="container">
         <div class="trust-strip-inner">
@@ -80,6 +83,7 @@ $slides = $sliders->count()
 </div>
 @endif
 
+@if($on('categories'))
 {{-- Shop by Category --}}
 <section class="section-pad">
     <div class="container">
@@ -118,7 +122,9 @@ $slides = $sliders->count()
         </div>
     </div>
 </section>
+@endif
 
+@if($on('why'))
 {{-- Why Choose --}}
 <section class="section-pad bg-cream">
     <div class="container">
@@ -146,9 +152,10 @@ $slides = $sliders->count()
         </div>
     </div>
 </section>
+@endif
 
 {{-- Bundles --}}
-@if(($bundles ?? collect())->count())
+@if($on('bundles') && ($bundles ?? collect())->count())
 <section class="section-pad bg-cream" id="bundles">
     <div class="container">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4 reveal">
@@ -168,6 +175,7 @@ $slides = $sliders->count()
 </section>
 @endif
 
+@if($on('bestsellers'))
 {{-- Best Sellers --}}
 <section class="section-pad" id="best-sellers">
     <div class="container">
@@ -188,7 +196,9 @@ $slides = $sliders->count()
         </div>
     </div>
 </section>
+@endif
 
+@if($on('promo'))
 {{-- Promotional Banner --}}
 <section class="promo-banner">
     <div class="promo-banner-bg"></div>
@@ -209,9 +219,10 @@ $slides = $sliders->count()
         </div>
     </div>
 </section>
+@endif
 
 {{-- Featured Collections --}}
-@if(!empty($settings['collections']))
+@if($on('collections') && !empty($settings['collections']))
 <section class="section-pad">
     <div class="container">
         <div class="reveal section-head text-center">
@@ -236,6 +247,7 @@ $slides = $sliders->count()
 </section>
 @endif
 
+@if($on('promise'))
 {{-- Signature Promise --}}
 <section class="promise-banner reveal">
     <div class="container">
@@ -253,9 +265,10 @@ $slides = $sliders->count()
         </div>
     </div>
 </section>
+@endif
 
 {{-- Testimonials --}}
-@if($testimonials->count())
+@if($on('testimonials') && $testimonials->count())
 <section class="section-pad bg-cream">
     <div class="container">
         <div class="reveal section-head text-center">
@@ -285,7 +298,7 @@ $slides = $sliders->count()
 @endif
 
 {{-- Blog --}}
-@if($posts->count())
+@if($on('blog') && $posts->count())
 <section class="section-pad" id="blog">
     <div class="container">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4 reveal">
@@ -307,6 +320,7 @@ $slides = $sliders->count()
 </section>
 @endif
 
+@if($on('newsletter'))
 {{-- Newsletter --}}
 <section class="newsletter-section" id="newsletter">
     <div class="container">
@@ -329,26 +343,65 @@ $slides = $sliders->count()
         </div>
     </div>
 </section>
+@endif
 
-{{-- Final CTA --}}
-<section class="final-cta">
+{{-- Doctor consultation --}}
+@if($on('consult'))
+@php
+    $waNum = preg_replace('/[^0-9]/', '', $settings['whatsapp'] ?? '');
+    $telNum = preg_replace('/[^0-9+]/', '', $settings['phone'] ?? '');
+    $bookLink = trim((string) ($settings['consult_book_link'] ?? ''))
+        ? \App\Support\Media::link($settings['consult_book_link'])
+        : ($waNum ? 'https://wa.me/'.$waNum.'?text='.rawurlencode('Hello, I would like to book an appointment with '.$settings['doctor_name']) : route('contact'));
+    $advice = str_replace('{phone}', $settings['phone'] ?? '', $settings['consult_advice_text'] ?? '');
+@endphp
+<section class="consult" id="consultation">
     <div class="container">
-        <div class="final-cta-inner reveal">
-            <div>
-                <span class="eyebrow">{{ $settings['cta_eyebrow'] }}</span>
-                <h2 class="section-title mb-2">{{ $settings['cta_title'] }}</h2>
-                <p class="mb-0" style="color:#526057;max-width:620px;">{{ $settings['cta_text'] }}</p>
+        <div class="consult-head reveal">
+            <h2>{{ $settings['consult_title'] }}</h2>
+            @if(!empty($settings['consult_subtitle']))<p>{{ $settings['consult_subtitle'] }}</p>@endif
+        </div>
+        <div class="consult-grid">
+            <div class="consult-card reveal">
+                <div class="doc">
+                    <img class="doc-photo" src="{{ \App\Support\Media::url($settings['doctor_photo'] ?? '', asset('images/doctor-placeholder.svg')) }}" alt="{{ $settings['doctor_name'] }}" loading="lazy">
+                    <div>
+                        <div class="doc-name">{{ $settings['doctor_name'] }}</div>
+                        @if(!empty($settings['doctor_specialty']))<div class="doc-spec">{{ $settings['doctor_specialty'] }}</div>@endif
+                        @if(!empty($settings['doctor_qualification']))<div class="doc-qual">{{ $settings['doctor_qualification'] }}</div>@endif
+                    </div>
+                </div>
+                @if(!empty($settings['consult_mode_title']))
+                <div class="consult-mode">
+                    <span class="consult-mode__ic"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></span>
+                    <div><b>{{ $settings['consult_mode_title'] }}</b><span>{{ $settings['consult_mode_text'] }}</span></div>
+                </div>
+                @endif
+                <div class="consult-actions">
+                    @if(($settings['consult_profile_show'] ?? 'yes') !== 'no' && !empty($settings['consult_profile_text']))<a href="{{ \App\Support\Media::link($settings['consult_profile_link'] ?? '') }}" class="cbtn cbtn-outline">{{ $settings['consult_profile_text'] }}</a>@endif
+                    @if(!empty($settings['consult_book_text']))<a href="{{ $bookLink }}" @if(str_starts_with($bookLink, 'http')) target="_blank" rel="noopener" @endif class="cbtn cbtn-dark">{{ $settings['consult_book_text'] }}</a>@endif
+                </div>
             </div>
-            <div class="d-flex gap-3 flex-wrap">
-                <a href="{{ route('shop') }}" class="btn btn-nx btn-lg px-4">{{ $settings['cta_primary_text'] }}</a>
-                @if(!empty($settings['whatsapp']))<a href="https://wa.me/{{ preg_replace('/[^0-9]/','', $settings['whatsapp']) }}" target="_blank" rel="noopener" class="btn btn-outline-nx btn-lg px-4">{{ $settings['cta_whatsapp_text'] }}</a>@endif
+            <div class="consult-card consult-card--dark reveal">
+                <h3>{{ $settings['consult_advice_title'] }}</h3>
+                <p>{{ $advice }}</p>
+                <ul class="consult-info">
+                    @if(!empty($settings['email']))<li><span><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><a href="mailto:{{ $settings['email'] }}">{{ $settings['email'] }}</a></li>@endif
+                    @if(!empty($settings['consult_hours']))<li><span><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>{{ $settings['consult_hours'] }}</li>@endif
+                </ul>
+                <div class="consult-actions consult-actions--wrap">
+                    @if($waNum && !empty($settings['consult_whatsapp_text']))<a href="https://wa.me/{{ $waNum }}" target="_blank" rel="noopener" class="cbtn cbtn-wa">{{ $settings['consult_whatsapp_text'] }}</a>@endif
+                    @if($telNum && !empty($settings['consult_call_text']))<a href="tel:{{ $telNum }}" class="cbtn cbtn-light">{{ $settings['consult_call_text'] }}</a>@endif
+                    @if(!empty($settings['consult_shop_text']))<a href="{{ route('shop') }}" class="cbtn cbtn-light">{{ $settings['consult_shop_text'] }}</a>@endif
+                </div>
             </div>
         </div>
     </div>
 </section>
+@endif
 
 {{-- Instagram / Social --}}
-@if(!empty($settings['instagram_images']))
+@if($on('instagram') && !empty($settings['instagram_images']))
 <section class="section-pad">
     <div class="container">
         <div class="reveal section-head text-center">

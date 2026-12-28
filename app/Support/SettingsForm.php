@@ -21,10 +21,10 @@ class SettingsForm
     public static function persist(array $state): void
     {
         foreach ($state as $key => $value) {
-            // replaced / cleared logo or favicon: remove the old uploaded file
-            if (in_array($key, ['site_logo', 'footer_logo', 'site_favicon', 'admin_logo'], true)) {
-                $old = (string) Setting::get($key);
-                if ($old !== '' && $old !== (string) $value && !preg_match('#^(https?:)?//#', $old) && !str_contains($old, '..')) {
+            // replaced / cleared single uploads (logos, favicon, home page images): remove the old file
+            if (is_string($value) || $value === null) {
+                $old = Setting::get($key);
+                if (is_string($old) && preg_match('#^(home|branding)/[^/]+$#', $old) && $old !== (string) $value) {
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
                 }
             }
