@@ -48,7 +48,7 @@ class BlogResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            Tables\Columns\ImageColumn::make('image')->label('')->width(88)->height(56)->extraImgAttributes(['style' => 'object-fit:cover;border-radius:10px'])->defaultImageUrl(fn () => \App\Support\Media::PLACEHOLDER),
+            Tables\Columns\ImageColumn::make('image')->label('')->width(88)->height(56)->extraImgAttributes(['style' => 'object-fit:cover;border-radius:10px'])->defaultImageUrl(fn () => \App\Support\Media::adminPlaceholder()),
             Tables\Columns\TextColumn::make('title')->searchable()->sortable()->limit(50)->weight('bold')->description(fn ($record) => \Illuminate\Support\Str::limit((string) $record->excerpt, 70)),
             Tables\Columns\TextColumn::make('status')->badge()->state(fn ($record) => !$record->is_published ? 'Draft' : ($record->published_at && $record->published_at->isFuture() ? 'Scheduled' : 'Live'))
                 ->color(fn ($state) => match ($state) { 'Live' => 'success', 'Scheduled' => 'info', default => 'gray' }),

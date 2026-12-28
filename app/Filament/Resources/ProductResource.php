@@ -80,7 +80,7 @@ class ProductResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            Tables\Columns\ImageColumn::make('image')->label('')->square()->size(56)->defaultImageUrl(fn () => \App\Support\Media::PLACEHOLDER),
+            Tables\Columns\ImageColumn::make('image')->label('')->square()->size(56)->defaultImageUrl(fn () => \App\Support\Media::adminPlaceholder()),
             Tables\Columns\TextColumn::make('name')->searchable()->sortable()->weight('bold')->limit(40)
                 ->description(fn (Product $r) => $r->sku ? 'SKU ' . $r->sku : null),
             Tables\Columns\TextColumn::make('category.name')->label('Category')->badge()->color('gray')->sortable(),

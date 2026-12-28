@@ -5,6 +5,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
+    use \App\Models\Concerns\CleansUpFiles;
+
+    protected array $fileColumns = ['image'];
+
     protected $fillable = ['name','slug','parent_id','image','description','is_active','sort_order','meta_title','meta_description'];
     protected $casts = ['is_active' => 'boolean'];
 

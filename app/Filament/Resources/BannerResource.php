@@ -14,7 +14,8 @@ class BannerResource extends Resource
     protected static ?string $model = Banner::class;
     protected static ?string $navigationIcon = null;
     protected static ?string $navigationGroup = 'Storefront';
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 3;
+
 
     public static function form(Form $form): Form
     {

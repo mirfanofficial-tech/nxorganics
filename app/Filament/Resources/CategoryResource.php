@@ -61,7 +61,7 @@ class CategoryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            Tables\Columns\ImageColumn::make('image')->label('')->square()->size(48)->defaultImageUrl(fn () => \App\Support\Media::PLACEHOLDER),
+            Tables\Columns\ImageColumn::make('image')->label('')->square()->size(48)->defaultImageUrl(fn () => \App\Support\Media::adminPlaceholder()),
             Tables\Columns\TextColumn::make('name')->searchable()->sortable()->weight('bold')
                 ->description(fn (Category $r) => $r->parent ? 'Under ' . $r->parent->name : ($r->description ? \Illuminate\Support\Str::limit($r->description, 60) : null)),
             Tables\Columns\TextColumn::make('slug')->toggleable(isToggledHiddenByDefault: true)->color('gray'),

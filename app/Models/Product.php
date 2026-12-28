@@ -5,6 +5,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
+    use \App\Models\Concerns\CleansUpFiles;
+
+    protected array $fileColumns = ['image', 'gallery'];
+
     protected $fillable = [
         'category_id','name','slug','sku','short_description','description','ingredients','how_to_use',
         'price','sale_price','stock','track_stock','is_active','is_featured','image','gallery','meta_title','meta_description'

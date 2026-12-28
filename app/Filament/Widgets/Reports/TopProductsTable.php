@@ -34,7 +34,7 @@ class TopProductsTable extends TableWidget
             ->paginated(false)
             ->columns([
                 Tables\Columns\TextColumn::make('rank')->label('#')->rowIndex(),
-                Tables\Columns\ImageColumn::make('image')->label('')->square()->size(40)->defaultImageUrl(fn () => \App\Support\Media::PLACEHOLDER),
+                Tables\Columns\ImageColumn::make('image')->label('')->square()->size(40)->defaultImageUrl(fn () => \App\Support\Media::adminPlaceholder()),
                 Tables\Columns\TextColumn::make('name')->label('Product')->weight('bold')->description(fn ($record) => $record->category?->name),
                 Tables\Columns\TextColumn::make('units_sold')->label('Units sold')->badge()->color('gray')->alignCenter(),
                 Tables\Columns\TextColumn::make('revenue_sum')->label('Revenue')->alignEnd()->weight('bold')->formatStateUsing(fn ($state) => 'Rs ' . number_format((float) $state)),

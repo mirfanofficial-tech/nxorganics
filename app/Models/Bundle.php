@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 /** A set of products sold together at one admin-defined price. */
 class Bundle extends Model
 {
+    use \App\Models\Concerns\CleansUpFiles;
+
+    protected array $fileColumns = ['image'];
+
     protected $fillable = ['name','slug','tagline','description','image','price','is_active','is_featured','sort_order'];
     protected $casts = ['price' => 'decimal:2', 'is_active' => 'boolean', 'is_featured' => 'boolean'];
 

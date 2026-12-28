@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Blog extends Model
 {
+    use \App\Models\Concerns\CleansUpFiles;
+
+    protected array $fileColumns = ['image'];
+
     protected $fillable = ['title', 'slug', 'excerpt', 'image', 'content', 'is_published', 'published_at', 'sort_order'];
     protected $casts = ['is_published' => 'boolean', 'published_at' => 'datetime'];
 

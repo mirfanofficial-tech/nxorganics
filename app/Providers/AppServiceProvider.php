@@ -15,6 +15,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
+
+        // Build uploaded-file URLs from the address the site is actually opened on, so images in the admin
+        // keep working when APP_URL is missing the port, subfolder or https.
+        if (!$this->app->runningInConsole()) {
+            config(['filesystems.disks.public.url' => rtrim(asset('storage'), '/')]);
+            \Illuminate\Support\Facades\Storage::forgetDisk('public');
+        }
+
         Paginator::useBootstrapFive();
 
         try {

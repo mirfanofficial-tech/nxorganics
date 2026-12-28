@@ -21,6 +21,13 @@ class SettingsForm
     public static function persist(array $state): void
     {
         foreach ($state as $key => $value) {
+            // replaced / cleared logo or favicon: remove the old uploaded file
+            if (in_array($key, ['site_logo', 'footer_logo', 'site_favicon', 'admin_logo'], true)) {
+                $old = (string) Setting::get($key);
+                if ($old !== '' && $old !== (string) $value && !preg_match('#^(https?:)?//#', $old) && !str_contains($old, '..')) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
+                }
+            }
             if (is_array($value)) {
                 $value = json_encode(array_values($value));
             }

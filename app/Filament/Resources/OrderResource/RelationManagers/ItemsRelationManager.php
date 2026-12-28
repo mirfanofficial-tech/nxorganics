@@ -41,7 +41,7 @@ class ItemsRelationManager extends RelationManager
             ->recordTitleAttribute('product_name')
             ->paginated(false)
             ->columns([
-                Tables\Columns\ImageColumn::make('product.image')->label('')->square()->size(48)->defaultImageUrl(fn () => \App\Support\Media::PLACEHOLDER),
+                Tables\Columns\ImageColumn::make('product.image')->label('')->square()->size(48)->defaultImageUrl(fn () => \App\Support\Media::adminPlaceholder()),
                 Tables\Columns\TextColumn::make('product_name')->label('Product')
                     ->url(fn ($record) => $record->product_id ? \App\Filament\Resources\ProductResource::getUrl('edit', ['record' => $record->product_id]) : null)
                     ->description(fn ($record) => $record->product?->sku ? 'SKU '.$record->product->sku : null),

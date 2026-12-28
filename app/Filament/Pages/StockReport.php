@@ -79,7 +79,7 @@ class StockReport extends Page implements HasTable
             ->paginated([10, 25, 50])
             ->searchPlaceholder('Search name, SKU…')
             ->columns([
-                Tables\Columns\ImageColumn::make('image')->label('')->square()->size(44)->defaultImageUrl(fn () => \App\Support\Media::PLACEHOLDER),
+                Tables\Columns\ImageColumn::make('image')->label('')->square()->size(44)->defaultImageUrl(fn () => \App\Support\Media::adminPlaceholder()),
                 Tables\Columns\TextColumn::make('name')->searchable()->sortable()->weight('bold')->limit(34)->description(fn (Product $record) => $record->sku ? 'SKU ' . $record->sku : null),
                 Tables\Columns\TextColumn::make('category.name')->label('Category')->badge()->color('gray'),
                 Tables\Columns\TextColumn::make('price')->label('Price')->alignEnd()
