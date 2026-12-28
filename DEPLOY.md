@@ -42,6 +42,14 @@ If the *storage link* step warns (some hosts block symlinks), create it in cPane
 - Delete `setup.php`, `check_sqlite.php`, `test_*.php` if present.
 - Never leave `APP_DEBUG=true` on a live site.
 
+## Troubleshooting
+- **`Class "Laravel\Pail\PailServiceProvider" not found`** (or Sail / Collision): a cache file built on a development
+  computer was uploaded. In File Manager delete `bootstrap/cache/packages.php` and `bootstrap/cache/services.php`
+  (keep `.gitignore`) and reload. This version of the app also deletes those stale files by itself.
+  Never upload your own `vendor/` or `bootstrap/cache/*.php` from a development machine; use the vendor folder from this zip.
+- **500 error, blank page:** set `APP_DEBUG=true` in `.env` for one reload to see the message, then set it back to `false`. Check `storage/logs/laravel.log`.
+- **Images/uploads missing:** see the storage link note in step 4.
+
 ## Updating later
 Upload the changed files, add `SETUP_TOKEN` back to `.env`, and open:
 
