@@ -24,6 +24,17 @@ class Setting extends Model
     /** Defaults merged with saved overrides (JSON decoded), cached. */
     public static function merged(): array
     {
+        $cached = static::cachedMerged();
+
+        // The cache can predate keys added in a newer release (it is kept forever). Fill any gaps from the
+        // defaults so a deploy never causes 'Undefined array key' errors before the cache is rebuilt.
+        static $defaults = null;
+        $defaults ??= SiteDefaults::all();
+        return $cached + $defaults;
+    }
+
+    private static function cachedMerged(): array
+    {
         return Cache::rememberForever(self::CACHE_KEY, function () {
             $defaults = SiteDefaults::all();
             try {
