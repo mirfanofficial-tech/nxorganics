@@ -823,6 +823,66 @@
         .pagination{gap:6px}.page-link{border-radius:10px!important;border:1px solid #e3e9e5;color:#2d3a2e}.page-item.active .page-link{background:#0B8A44;border-color:#0B8A44}
         @media (max-width:991px){.blog-feature{grid-template-columns:1fr}.blog-feature__img{min-height:240px}.blog-feature__body{padding:26px}.blog-feature__title{font-size:27px}}
         @media (max-width:575px){.post-body{font-size:16.5px}.post-body h2{font-size:25px}.post-cta{padding:22px}.blog-news{max-width:none;flex-direction:column}.blog-search{max-width:none}}
+
+        /* ---- Cart drawer ---- */
+        body.nx-drawer-open{overflow:hidden}
+        .nx-drawer{position:fixed;inset:0;z-index:1060;visibility:hidden;pointer-events:none}
+        .nx-drawer.is-open{visibility:visible;pointer-events:auto}
+        .nx-drawer__overlay{position:absolute;inset:0;background:rgba(0,26,17,.45);opacity:0;transition:opacity .3s ease}
+        .nx-drawer.is-open .nx-drawer__overlay{opacity:1}
+        .nx-drawer__panel{position:absolute;top:0;right:0;bottom:0;width:min(430px,100%);background:#fff;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .38s cubic-bezier(.22,.8,.3,1);box-shadow:-24px 0 60px -20px rgba(0,26,17,.45)}
+        .nx-drawer.is-open .nx-drawer__panel{transform:none}
+        .nx-drawer__head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--nx-border);flex:0 0 auto}
+        .nx-drawer__head h2{font-family:'DM Serif Display',serif;font-size:25px;letter-spacing:.12em;text-transform:uppercase;margin:0;color:#002A1C;display:flex;align-items:center;gap:10px}
+        .nx-drawer__count{font-family:'Manrope',sans-serif;font-size:12px;font-weight:700;letter-spacing:0;background:#FFF1E6;color:#C93F00;border-radius:20px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
+        .nx-drawer__count:empty{display:none}
+        .nx-drawer__close{width:38px;height:38px;border-radius:50%;border:1px solid var(--nx-border);background:#fff;color:#002A1C;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+        .nx-drawer__close:hover{background:#002A1C;border-color:#002A1C;color:#fff}
+        .nx-drawer__msg{margin:12px 22px 0;padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:600;flex:0 0 auto}
+        .nx-drawer__msg.is-ok{background:#edf7ef;color:#1f7a3a}
+        .nx-drawer__msg.is-err{background:#fdecec;color:#c53030}
+        .nx-drawer__content{flex:1;display:flex;flex-direction:column;min-height:0}
+        .nx-drawer__scroll{flex:1;overflow-y:auto;padding:0 22px;overscroll-behavior:contain}
+        .nx-drawer__loading{display:flex;justify-content:center;align-items:center;padding:70px 0}
+        .nx-spinner{width:34px;height:34px;border-radius:50%;border:3px solid #efe7da;border-top-color:#FF5000;animation:nxSpin .8s linear infinite;display:inline-block}
+        @keyframes nxSpin{to{transform:rotate(360deg)}}
+        .nx-line{display:grid;grid-template-columns:86px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid #f0e8dc}
+        .nx-line:last-child{border-bottom:0}
+        .nx-line__img img{width:86px;height:108px;object-fit:cover;border-radius:10px;border:1px solid #f0e8dc;display:block}
+        .nx-line__cat{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a948d;font-weight:700;margin-bottom:2px}
+        .nx-line__name{display:block;font-size:14.5px;font-weight:600;color:#1f2f20;line-height:1.35;margin-bottom:3px}
+        .nx-line__name:hover{color:#0B8A44}
+        .nx-line__sub{font-size:12px;color:#8a948d;line-height:1.4;margin-bottom:2px}
+        .nx-line__price{font-size:14px;font-weight:700;color:#002A1C}
+        .nx-line__warn{font-size:11.5px;color:#c2410c;font-weight:600}
+        .nx-line__actions{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}
+        .nx-qty{display:inline-flex;align-items:center;border:1px solid #e2dacb;border-radius:10px;overflow:hidden;background:#fff}
+        .nx-qty button{width:32px;height:34px;border:0;background:#faf6ee;color:#002A1C;font-size:17px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+        .nx-qty button:hover{background:#f1e9d9}
+        .nx-qty__val{min-width:34px;text-align:center;font-weight:700;font-size:14px}
+        .nx-qty__update{height:34px;border:0;background:#002A1C;color:#fff;font-size:12px;padding:0 10px}
+        .nx-line__remove{border:0;background:none;padding:0;font-size:13px;font-weight:600;color:#7a8780;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+        .nx-line__remove:hover{color:#c53030}
+        .nx-drawer__foot{flex:0 0 auto;border-top:1px solid var(--nx-border);background:#FFFDF9;padding:14px 22px 18px}
+        .nx-drawer__ship{font-size:12.5px;color:#4a5a50;background:#FFF4E6;border:1px solid #f0e4d4;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+        .nx-drawer__ship.is-done{background:#edf7ef;border-color:#cfe6d8;color:#1f7a3a}
+        .nx-total{display:flex;justify-content:space-between;gap:14px;font-size:14px;color:#4a5a50;padding:3px 0}
+        .nx-total.is-green{color:#0B8A44;font-weight:600}
+        .nx-total--grand{font-size:18px;font-weight:800;color:#002A1C;border-top:1px dashed #e0d6c4;margin-top:6px;padding-top:10px}
+        .nx-drawer__note{font-size:11.5px;color:#8a948d;margin:8px 0}
+        .nx-drawer__checkout{display:flex;justify-content:center;align-items:center;gap:10px;padding:13px 18px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:14px}
+        .nx-drawer__checkout .dot{opacity:.6}
+        .nx-drawer__viewcart{display:block;text-align:center;margin-top:10px;font-size:13.5px;font-weight:600;color:#002A1C;text-decoration:underline;text-underline-offset:3px}
+        .nx-drawer__viewcart:hover{color:#0B8A44}
+        .nx-drawer__empty{text-align:center;padding:56px 8px}
+        .nx-drawer__empty-ic{width:70px;height:70px;border-radius:50%;background:#FFF4E6;color:#0B8A44;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+        .nx-drawer__empty h3{font-family:'DM Serif Display',serif;font-size:24px;color:#002A1C;margin-bottom:6px}
+        .nx-drawer__empty p{color:#6b7a70;font-size:14px;margin-bottom:18px}
+        @media (max-width:575px){
+            .nx-drawer__panel{width:100%}
+            .nx-line{grid-template-columns:76px 1fr}
+            .nx-line__img img{width:76px;height:96px}
+        }
     </style>
     @stack('head')
 </head>
@@ -852,7 +912,7 @@
             </a>
             <div class="d-flex align-items-center gap-2 d-lg-none ms-auto">
                 <button class="nav-icon" type="button" data-search-toggle aria-label="Search" title="Search"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-                <a class="nav-icon" href="{{ route('cart') }}" aria-label="Cart" title="Cart">
+                <a class="nav-icon" href="{{ route('cart') }}" data-cart-open aria-label="Cart" title="Cart">
                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 8V6a6 6 0 1 1 12 0v2"/><path d="M3 8h18l-1 13H4L3 8z"/></svg>
                     <span class="cart-badge">{{ collect(session('cart',[]))->sum() }}</span>
                 </a>
@@ -887,7 +947,7 @@
                     <a class="nav-icon" href="{{ route('track.order') }}" aria-label="Account" title="Track Order / Account">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
                     </a>
-                    <a class="nav-icon d-none d-lg-inline-flex" href="{{ route('cart') }}" aria-label="Cart" title="Cart">
+                    <a class="nav-icon d-none d-lg-inline-flex" href="{{ route('cart') }}" data-cart-open aria-label="Cart" title="Cart">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 8V6a6 6 0 1 1 12 0v2"/><path d="M3 8h18l-1 13H4L3 8z"/></svg>
                         <span class="cart-badge">{{ collect(session('cart',[]))->sum() }}</span>
                     </a>
@@ -1004,6 +1064,7 @@
 </a>
 @endif
 <button class="to-top" id="toTop" aria-label="Back to top"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+@include('storefront.partials.cart-drawer')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 (() => {
@@ -1020,6 +1081,126 @@
 </script>
 <script>(()=>{const h=document.querySelector('.site-header'),t=document.getElementById('toTop');const f=()=>{h.classList.toggle('scrolled',scrollY>8);t.classList.toggle('show',scrollY>600)};addEventListener('scroll',f,{passive:true});f();t.onclick=()=>scrollTo({top:0,behavior:'smooth'})})();</script>
 <script>(()=>{const p=document.getElementById('searchPanel');if(!p)return;document.querySelectorAll('[data-search-toggle]').forEach(b=>b.addEventListener('click',()=>{p.hidden=!p.hidden;if(!p.hidden){p.querySelector('input').focus();}}));document.addEventListener('keydown',e=>{if(e.key==='Escape')p.hidden=true});})();</script>
+<script>
+/* Cart drawer: slides in from the right on cart clicks / add-to-cart, without a page reload. */
+(() => {
+  const drawer = document.getElementById('cartDrawer');
+  if (!drawer) return;
+  const content = document.getElementById('cartDrawerBody');
+  const msg = drawer.querySelector('[data-cart-msg]');
+  const url = drawer.dataset.url;
+  let lastFocus = null, loaded = false, busy = false, msgTimer;
+
+  const isOpen = () => drawer.classList.contains('is-open');
+  const setCount = n => document.querySelectorAll('.cart-badge, [data-cart-count]').forEach(el => { el.textContent = n; });
+
+  function render(data) {
+    if (typeof data.html === 'string') content.innerHTML = data.html;
+    if (typeof data.count === 'number') setCount(data.count);
+    loaded = true;
+  }
+
+  function showMsg(text, ok) {
+    if (!msg || !text) return;
+    clearTimeout(msgTimer);
+    msg.textContent = text;
+    msg.className = 'nx-drawer__msg ' + (ok ? 'is-ok' : 'is-err');
+    msg.hidden = false;
+    msgTimer = setTimeout(() => { msg.hidden = true; }, 4500);
+  }
+
+  function open(refresh) {
+    if (!isOpen()) {
+      lastFocus = document.activeElement;
+      drawer.classList.add('is-open');
+      drawer.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('nx-drawer-open');
+      const c = drawer.querySelector('.nx-drawer__close');
+      if (c) setTimeout(() => c.focus({ preventScroll: true }), 80);
+    }
+    if (refresh !== false) refreshDrawer();
+  }
+
+  function close() {
+    if (!isOpen()) return;
+    drawer.classList.remove('is-open');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('nx-drawer-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  async function refreshDrawer() {
+    if (busy) return;
+    busy = true;
+    if (!loaded) content.innerHTML = '<div class="nx-drawer__loading"><span class="nx-spinner"></span></div>';
+    try {
+      const res = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      if (res.ok) render(await res.json());
+    } catch (e) { /* keep previous content */ }
+    busy = false;
+  }
+
+  async function submitCartForm(form) {
+    const btn = form.querySelector('button[type="submit"], button:not([type="button"])');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new FormData(form),
+        credentials: 'same-origin',
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const first = data && data.errors ? Object.values(data.errors)[0] : (data && data.message);
+        showMsg(Array.isArray(first) ? first[0] : (first || 'Something went wrong. Please try again.'), false);
+        return;
+      }
+      if (!data) return;
+      render(data);
+      const extra = data.notices && data.notices.length ? ' ' + data.notices.join(' ') : '';
+      showMsg((data.message || 'Cart updated.') + extra, data.ok !== false);
+      if (form.hasAttribute('data-cart-add') && data.open !== false) open(false);
+    } catch (e) {
+      showMsg('Network error. Please try again.', false);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  document.addEventListener('submit', e => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    if (form.matches('[data-cart-add], [data-cart-drawer-form]')) {
+      e.preventDefault();
+      submitCartForm(form);
+    }
+  });
+
+  document.addEventListener('click', e => {
+    const step = e.target.closest('[data-qty-step]');
+    if (step) {
+      const form = step.closest('form');
+      if (!form) return;
+      const input = form.querySelector('[data-qty-input]');
+      const val = form.querySelector('[data-qty-val]');
+      const max = parseInt(form.dataset.max, 10) || 99;
+      const cur = parseInt(input.value, 10) || 1;
+      const next = Math.min(max, Math.max(1, cur + parseInt(step.dataset.qtyStep, 10)));
+      if (next === cur) return;
+      input.value = next;
+      if (val) val.textContent = next;
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      return;
+    }
+    if (e.target.closest('[data-cart-open]')) { e.preventDefault(); open(); return; }
+    if (e.target.closest('[data-cart-close]')) close();
+  });
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+</script>
     @stack('scripts')
 </body>
 </html>

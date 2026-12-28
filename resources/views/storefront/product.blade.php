@@ -89,7 +89,7 @@
                         @else<span class="stock-pill stock-in"><span class="dot"></span>In Stock</span>@endif
                     </div>
 
-                    <form action="{{ route('cart.add') }}" method="POST" id="buy-form" class="pd-buy">
+                    <form action="{{ route('cart.add') }}" method="POST" id="buy-form" class="pd-buy" data-cart-add>
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
                         <div class="qty-stepper" @if($out) hidden @endif>

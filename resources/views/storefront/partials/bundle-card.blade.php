@@ -33,7 +33,7 @@
                     @if($bundle->savings > 0)<span class="p-old">Rs. {{ number_format($regular) }}</span>@endif
                 </div>
                 @if($bundle->savings > 0)<div class="bundle-youSave">You save Rs. {{ number_format($bundle->savings) }}</div>@endif
-                <form action="{{ route('cart.add') }}" method="POST" class="mt-3">
+                <form action="{{ route('cart.add') }}" method="POST" class="mt-3" data-cart-add>
                     @csrf
                     <input type="hidden" name="bundle_id" value="{{ $bundle->id }}">
                     <button class="btn btn-nx w-100" {{ $out ? 'disabled' : '' }}>{{ $out ? 'Out of Stock' : 'Add Bundle to Cart' }}</button>
