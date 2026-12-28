@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Laravel's own /storage/{path} route for the private disk would shadow our public-uploads
+            // fallback route (routes/setup.php), so it is switched off.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

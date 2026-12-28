@@ -47,6 +47,12 @@ If the *storage link* step warns (some hosts block symlinks), create it in cPane
   computer was uploaded. In File Manager delete `bootstrap/cache/packages.php` and `bootstrap/cache/services.php`
   (keep `.gitignore`) and reload. This version of the app also deletes those stale files by itself.
   Never upload your own `vendor/` or `bootstrap/cache/*.php` from a development machine; use the vendor folder from this zip.
+- **Uploaded images show as broken / 404 on `/storage/...` (built-in images under `/images/` work):** the `public/storage`
+  link is missing, which is common on shared hosting. This version serves uploads through a built-in fallback route, so no
+  symlink is needed. After uploading new files, **delete `bootstrap/cache/routes-v7.php` and `bootstrap/cache/config.php`**
+  (or run `/run-setup?token=...&task=update`). For a read-only report of what is wrong (link, APP_URL, https, document root)
+  open `/run-setup?token=YOUR_SETUP_TOKEN&task=diagnose`.
+- **Images load but are blocked on https (mixed content):** set `APP_URL=https://yourdomain.com` in `.env`, then clear the caches as above.
 - **500 error, blank page:** set `APP_DEBUG=true` in `.env` for one reload to see the message, then set it back to `false`. Check `storage/logs/laravel.log`.
 - **Images/uploads missing:** see the storage link note in step 4.
 

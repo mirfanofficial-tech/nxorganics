@@ -12,6 +12,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  *
  *   /run-setup?token=SETUP_TOKEN            first install: key, migrate, storage link, assets, admin, caches
  *   /run-setup?token=SETUP_TOKEN&task=update  later updates: migrate + rebuild caches
+ *   /run-setup?token=SETUP_TOKEN&task=diagnose  read-only report: images, links, document root, HTTPS
  *
  * Safety: needs SETUP_TOKEN (20+ chars) in .env; otherwise answers 404 like any unknown URL.
  * The first-install task locks itself (storage/app/setup.lock) after it succeeds.
@@ -33,6 +34,10 @@ class SetupController extends Controller
 
         $task = $request->query('task', 'install');
         $lock = storage_path('app/setup.lock');
+
+        if ($task === 'diagnose') {
+            return $this->diagnose($request);
+        }
 
         if ($task === 'install' && file_exists($lock)) {
             return $this->page('Setup already done', [['ok', 'Setup was completed earlier.', 'To run the first-install steps again delete storage/app/setup.lock. To apply an update add &task=update to the URL.']], false);
@@ -60,7 +65,7 @@ class SetupController extends Controller
             $this->add('ok', 'APP_KEY', 'Already set.');
         }
         $this->artisan('migrate', ['--force' => true], 'Database migrations');
-        $this->artisan('storage:link', ['--force' => true], 'Storage link (uploaded images)', true);
+        $this->artisan('storage:link', ['--force' => true], 'Storage link (uploaded images; if this warns, images are still served by the built-in fallback)', true);
         $this->artisan('filament:assets', [], 'Admin panel assets', true);
 
         if (config('app.setup.seed_demo')) {
@@ -81,6 +86,65 @@ class SetupController extends Controller
             @file_put_contents($lock, 'completed '.date('c'));
         }
         return $this->page($this->failed ? 'Setup finished with errors' : 'Setup complete', $this->log, $this->failed, !$this->failed);
+    }
+
+    /** Read-only report that explains why images/links may not load on this server. */
+    private function diagnose(Request $request)
+    {
+        $link = public_path('storage');
+        $target = storage_path('app/public');
+
+        // public/storage
+        if (is_link($link)) {
+            $dest = @readlink($link);
+            $ok = $dest && realpath($link) && realpath($link) === realpath($target);
+            $this->add($ok ? 'ok' : 'fail', 'public/storage link', $ok ? 'Symlink is correct.' : 'Symlink points to '.($dest ?: '?').' which is not storage/app/public. Delete public/storage and reload this page; the fallback route will serve images meanwhile.');
+        } elseif (is_dir($link)) {
+            $this->add('warn', 'public/storage', 'A real folder exists instead of a link. Uploaded images only show if their files are copied into it. Delete the folder so the fallback route can serve storage/app/public directly.');
+        } else {
+            $this->add('warn', 'public/storage link', 'Missing (common on shared hosting). Not a problem: the built-in fallback route serves /storage/... images from storage/app/public.');
+        }
+
+        // uploaded files
+        $files = is_dir($target) ? @iterator_to_array(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($target, \FilesystemIterator::SKIP_DOTS))) : [];
+        $files = array_values(array_filter($files, fn ($f) => $f->isFile() && $f->getFilename() !== '.gitignore'));
+        if ($files) {
+            $sample = str_replace('\\', '/', substr($files[0]->getPathname(), strlen($target) + 1));
+            $this->add('ok', 'Uploaded files', count($files).' file(s) in storage/app/public. Test one in your browser: '.url('storage/'.$sample));
+        } else {
+            $this->add('warn', 'Uploaded files', 'storage/app/public is empty. Images uploaded in the admin will appear here. If you uploaded images locally, they were not part of the zip: upload them again in the admin, or copy your local storage/app/public folder to the server.');
+        }
+
+        // built-in images
+        $this->add(is_file(public_path('images/nx-logo.png')) ? 'ok' : 'fail', 'Built-in images', is_file(public_path('images/nx-logo.png')) ? 'public/images/nx-logo.png is present: '.url('images/nx-logo.png') : 'public/images/ is missing. Re-upload the zip contents.');
+
+        // address / scheme
+        $appUrl = (string) config('app.url');
+        $root = $request->root();
+        $this->add('ok', 'Address the app sees', 'Request: '.$root.' | APP_URL: '.($appUrl ?: '(empty)').' | secure: '.($request->isSecure() ? 'yes' : 'no').' | X-Forwarded-Proto: '.($request->header('X-Forwarded-Proto') ?: '(none)'));
+        if ($appUrl === '' || str_contains($appUrl, 'localhost')) {
+            $this->add('warn', 'APP_URL', 'APP_URL is empty or "localhost". Set it to your real address, e.g. https://yourdomain.com, then run &task=update.');
+        } elseif (parse_url($appUrl, PHP_URL_HOST) !== parse_url($root, PHP_URL_HOST)) {
+            $this->add('warn', 'APP_URL host', 'APP_URL ('.$appUrl.') differs from the address you opened ('.$root.'). Images now follow the opened address, but set APP_URL to the real domain.');
+        } elseif (str_starts_with($appUrl, 'http://') && $request->isSecure()) {
+            $this->add('warn', 'APP_URL scheme', 'Site is opened over https but APP_URL is http://. Change APP_URL to https:// then run &task=update.');
+        } else {
+            $this->add('ok', 'APP_URL', 'Matches the address you opened.');
+        }
+
+        // document root
+        $docRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
+        $pub = realpath(public_path());
+        if ($docRoot && $pub && $docRoot !== $pub) {
+            $this->add('warn', 'Document root', 'The domain points to '.$docRoot.' not to the public folder. This works through the root .htaccess, but pointing the domain to '.$pub.' is faster and safer.');
+        } else {
+            $this->add('ok', 'Document root', 'Domain points at the public folder.');
+        }
+
+        // symlink support
+        $this->add(function_exists('symlink') ? 'ok' : 'warn', 'symlink() function', function_exists('symlink') ? 'Available.' : 'Disabled by the host. Fallback route is used for images.');
+
+        return $this->page('Image & link diagnostics', $this->log, $this->failed);
     }
 
     private function preflight(): bool

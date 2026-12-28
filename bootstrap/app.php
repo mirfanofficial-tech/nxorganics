@@ -39,7 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // Behind cPanel / Cloudflare / load balancers the app must trust X-Forwarded-Proto, otherwise an
+        // https site builds http:// image and asset links that browsers block as mixed content.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

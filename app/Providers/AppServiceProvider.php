@@ -16,6 +16,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
+        // APP_URL says https -> always generate https links (images, assets, redirects), even if the
+        // proxy in front of PHP does not pass the scheme.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
+
         // Build uploaded-file URLs from the address the site is actually opened on, so images in the admin
         // keep working when APP_URL is missing the port, subfolder or https.
         if (!$this->app->runningInConsole()) {
