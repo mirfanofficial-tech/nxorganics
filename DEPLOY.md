@@ -67,3 +67,10 @@ Upload the changed files, add `SETUP_TOKEN` back to `.env`, and open:
 - `/run-setup` answers **404** unless `SETUP_TOKEN` (20+ chars) is set and correct.
 - It never prints passwords or keys, and the first-install task locks itself after success.
 - Keep `.env` out of any public repository (it is already git-ignored).
+
+## Order emails
+
+Admin → Settings → **Email Settings**: choose SMTP (host, port, encryption, username, password), the From address, and
+the admin address(es) that receive new-order alerts. Use **Send test email** to check it. On cPanel, create a mailbox
+(e.g. orders@yourdomain.com) and use `mail.yourdomain.com`, port 465 + SSL (or 587 + TLS). The customer is emailed
+only if they typed an email at checkout. Mail errors never block an order (see `storage/logs/laravel.log`).

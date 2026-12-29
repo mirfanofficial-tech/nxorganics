@@ -474,6 +474,8 @@ class StorefrontController extends Controller
         }
 
         session()->forget(['cart', 'coupon']);
+        // Email customer + admin after the response is sent so checkout stays fast.
+        dispatch(fn () => \App\Support\OrderNotifier::send($order))->afterResponse();
         return redirect()->route('order.success', $order->order_number);
     }
 

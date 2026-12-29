@@ -154,27 +154,6 @@ $slides = $sliders->count()
 </section>
 @endif
 
-{{-- Bundles --}}
-@if($on('bundles') && ($bundles ?? collect())->count())
-<section class="section-pad bg-cream" id="bundles">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4 reveal">
-            <div class="section-head mb-0">
-                <span class="eyebrow">Better Together</span>
-                <h2 class="section-title mb-0">Value Bundles</h2>
-                <p class="section-sub mb-0 mt-2" style="margin-left:0">Hand-picked sets at a special price. Save more when you buy together.</p>
-            </div>
-            <a href="{{ route('bundles') }}" class="btn btn-outline-nx">View All Bundles</a>
-        </div>
-        <div class="row g-4 justify-content-center">
-            @foreach($bundles as $bundle)
-                @include('storefront.partials.bundle-card', ['bundle' => $bundle])
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
-
 @if($on('bestsellers'))
 {{-- Best Sellers --}}
 <section class="section-pad" id="best-sellers">
@@ -193,6 +172,27 @@ $slides = $sliders->count()
             @empty
                 <div class="col-12 text-center text-muted py-5">Products coming soon. Please add products from the admin panel.</div>
             @endforelse
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- Bundles --}}
+@if($on('bundles') && ($bundles ?? collect())->count())
+<section class="section-pad bg-cream" id="bundles">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4 reveal">
+            <div class="section-head mb-0">
+                <span class="eyebrow">Better Together</span>
+                <h2 class="section-title mb-0">Value Bundles</h2>
+                <p class="section-sub mb-0 mt-2" style="margin-left:0">Hand-picked sets at a special price. Save more when you buy together.</p>
+            </div>
+            <a href="{{ route('bundles') }}" class="btn btn-outline-nx">View All Bundles</a>
+        </div>
+        <div class="row g-4 justify-content-center">
+            @foreach($bundles as $bundle)
+                @include('storefront.partials.bundle-card', ['bundle' => $bundle])
+            @endforeach
         </div>
     </div>
 </section>

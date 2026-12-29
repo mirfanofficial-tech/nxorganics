@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
 
         try {
             $settings = Setting::merged();
+            \App\Support\MailSettings::apply($settings);
             $navCategories = \Illuminate\Support\Facades\Cache::remember('nav.categories', 600, fn () => Category::where('is_active', true)->orderBy('sort_order')->get());
 
             // Share as both names for compatibility (views use $settings).

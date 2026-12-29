@@ -34,6 +34,22 @@ class SiteDefaults
             'meta_description' => 'Pure herbal products for natural everyday care.',
             'theme_mode' => 'light',
 
+            // Email (order notifications)
+            'mail_mailer' => 'env',
+            'mail_host' => '',
+            'mail_port' => '587',
+            'mail_encryption' => 'tls',
+            'mail_username' => '',
+            'mail_from_address' => '',
+            'mail_from_name' => '',
+            'mail_notify_customer' => 'yes',
+            'mail_notify_admin' => 'yes',
+            'admin_notify_email' => '',
+            'mail_customer_subject' => 'Your order {order_number} is confirmed - {site_name}',
+            'mail_customer_intro' => 'Thank you for shopping with us! We have received your order and will contact you shortly to confirm it.',
+            'mail_admin_subject' => 'New order {order_number} - Rs. {total}',
+            'mail_footer_note' => 'Need help? Just reply to this email or contact us on WhatsApp.',
+
             // Shop page
             'shop_eyebrow' => 'NX Organics Collection',
             'shop_title' => 'Shop Herbal Care',
