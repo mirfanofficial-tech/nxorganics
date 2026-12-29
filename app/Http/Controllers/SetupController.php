@@ -20,15 +20,28 @@ use Symfony\Component\Console\Output\BufferedOutput;
 class SetupController extends Controller
 {
     private array $log = [];
+
+    private function tokenFromEnvFile(): string
+    {
+        $file = base_path('.env');
+        if (!is_readable($file)) return '';
+        if (preg_match('/^\s*SETUP_TOKEN\s*=\s*(.*?)\s*$/m', (string) file_get_contents($file), $m)) {
+            return trim($m[1], " \t\"'");
+        }
+        return '';
+    }
     private bool $failed = false;
 
     public function __invoke(Request $request)
     {
-        $token = (string) config('app.setup.token');
         $given = (string) $request->query('token', '');
+        // The config cache keeps the token from the day it was built, so also read the current .env file directly.
+        $tokens = array_values(array_filter([(string) config('app.setup.token'), $this->tokenFromEnvFile()], fn ($t) => strlen($t) >= 20));
+        $ok = false;
+        foreach ($tokens as $t) { if (hash_equals($t, $given)) $ok = true; }
 
-        if (strlen($token) < 20 || !hash_equals($token, $given)) {
-            if ($token !== '') usleep(800000); // slow down guessing
+        if (!$ok) {
+            if ($tokens) usleep(800000); // slow down guessing
             abort(404);
         }
 
@@ -51,7 +64,6 @@ class SetupController extends Controller
 
         if ($task === 'update') {
             $this->artisan('migrate', ['--force' => true], 'Database migrations');
-            $this->artisan('optimize:clear', [], 'Clear old caches');
             $this->artisan('storage:link', ['--force' => true], 'Storage link', true);
             $this->artisan('filament:assets', [], 'Admin panel assets', true);
             $this->caches();
@@ -174,12 +186,19 @@ class SetupController extends Controller
         return $ok;
     }
 
+    /**
+     * Deliberately NO config/route/view/filament caching: on shared hosting they save little and a stale
+     * cache after an upload causes 404s and missing settings. Everything is cleared instead.
+     */
     private function caches(): void
     {
-        $this->artisan('config:cache', [], 'Cache configuration');
-        $this->artisan('route:cache', [], 'Cache routes', true);
-        $this->artisan('view:cache', [], 'Cache views', true);
-        $this->artisan('filament:cache-components', [], 'Cache admin components', true);
+        $this->artisan('optimize:clear', [], 'Clear caches (config, routes, views)', true);
+        $this->artisan('filament:clear-cached-components', [], 'Clear cached admin pages', true);
+        foreach (['config.php', 'routes-v7.php', 'events.php'] as $f) {
+            $p = base_path('bootstrap/cache/'.$f);
+            if (file_exists($p)) @unlink($p);
+        }
+        $this->add('ok', 'Caches', 'Left uncached on purpose, so uploaded changes take effect immediately.');
     }
 
     private function artisan(string $command, array $args, string $label, bool $optional = false): void

@@ -40,6 +40,13 @@ class Order extends Model
             }
         });
 
+        // Tell the customer when the status changes (after the response so the admin action stays fast).
+        static::updated(function (Order $o) {
+            if ($o->wasChanged('status') && filled($o->customer_email)) {
+                dispatch(fn () => \App\Support\OrderNotifier::statusChanged($o))->afterResponse();
+            }
+        });
+
         // Cancelling an order puts its units back on the shelf (and un-cancelling takes them off again).
         static::updated(function (Order $o) {
             if (!$o->wasChanged('status')) return;

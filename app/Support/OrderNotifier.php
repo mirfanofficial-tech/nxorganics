@@ -24,6 +24,15 @@ class OrderNotifier
         }
     }
 
+    /** Status update email to the customer, for the statuses ticked in the admin. */
+    public static function statusChanged(Order $order): void
+    {
+        $s = Setting::merged();
+        if (!in_array($order->status, (array) ($s['mail_status_notify'] ?? []), true) || !filled($order->customer_email)) return;
+        MailSettings::apply($s);
+        self::deliver($order->customer_email, new \App\Mail\OrderStatusMail($order, $s));
+    }
+
     private static function deliver($to, $mailable): void
     {
         try {

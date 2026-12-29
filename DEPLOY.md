@@ -28,7 +28,7 @@ Open:
     https://YOURDOMAIN.com/run-setup?token=YOUR_SETUP_TOKEN
 
 The page runs, in order: checks (PHP, extensions, permissions, database) → APP_KEY → database migrations →
-storage link → admin panel assets → admin user → config/route/view caches. Every step shows OK / WARN / FAIL.
+storage link → admin panel assets → admin user → clears all caches (nothing is cached on purpose). Every step shows OK / WARN / FAIL.
 Fix any red items and reload. On success the setup **locks itself** (`storage/app/setup.lock`).
 
 Then **delete** `SETUP_TOKEN`, `ADMIN_PASSWORD` and `SEED_DEMO` from `.env` (this switches the page off) and sign in at `/admin`.
@@ -61,7 +61,7 @@ Upload the changed files, add `SETUP_TOKEN` back to `.env`, and open:
 
     https://YOURDOMAIN.com/run-setup?token=YOUR_SETUP_TOKEN&task=update
 
-(runs migrations and rebuilds caches). Remove `SETUP_TOKEN` again afterwards.
+(runs migrations and clears all caches). Remove `SETUP_TOKEN` again afterwards.
 
 ## Security notes
 - `/run-setup` answers **404** unless `SETUP_TOKEN` (20+ chars) is set and correct.

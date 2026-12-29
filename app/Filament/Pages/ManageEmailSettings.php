@@ -26,7 +26,8 @@ class ManageEmailSettings extends Page implements HasForms
     public ?array $data = [];
 
     private const KEYS = ['mail_mailer', 'mail_host', 'mail_port', 'mail_encryption', 'mail_username', 'mail_from_address', 'mail_from_name',
-        'mail_notify_customer', 'mail_notify_admin', 'admin_notify_email', 'mail_customer_subject', 'mail_customer_intro', 'mail_admin_subject', 'mail_footer_note'];
+        'mail_notify_customer', 'mail_notify_admin', 'admin_notify_email', 'mail_customer_subject', 'mail_customer_intro', 'mail_admin_subject', 'mail_footer_note',
+        'mail_status_notify', 'mail_status_subject', 'mail_msg_confirmed', 'mail_msg_packed', 'mail_msg_shipped', 'mail_msg_delivered', 'mail_msg_cancelled'];
 
     public function mount(): void
     {
@@ -88,6 +89,17 @@ class ManageEmailSettings extends Page implements HasForms
             Forms\Components\Section::make('Sender')->icon('heroicon-o-identification')->columns(2)->schema([
                 $T::make('mail_from_address')->label('From email')->email()->placeholder('orders@yourdomain.com')->helperText('Use an address on your own domain so emails are not marked as spam. Empty = server default.'),
                 $T::make('mail_from_name')->label('From name')->placeholder('NX Organics')->helperText('Empty = site name.'),
+            ]),
+            Forms\Components\Section::make('Order status update emails')->description('The customer is emailed when you change an order status in the admin (only if they gave an email).')->icon('heroicon-o-truck')->schema([
+                Forms\Components\CheckboxList::make('mail_status_notify')->label('Send an email when the order becomes')->columns(3)->options([
+                    'confirmed' => 'Confirmed', 'packed' => 'Packed', 'shipped' => 'Shipped', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled', 'pending' => 'Pending (set back)',
+                ]),
+                $T::make('mail_status_subject')->label('Subject')->helperText('Also available: {status}'),
+                Forms\Components\Textarea::make('mail_msg_confirmed')->label('Message - Confirmed')->rows(2),
+                Forms\Components\Textarea::make('mail_msg_packed')->label('Message - Packed')->rows(2),
+                Forms\Components\Textarea::make('mail_msg_shipped')->label('Message - Shipped')->rows(2),
+                Forms\Components\Textarea::make('mail_msg_delivered')->label('Message - Delivered')->rows(2),
+                Forms\Components\Textarea::make('mail_msg_cancelled')->label('Message - Cancelled')->rows(2),
             ]),
             Forms\Components\Section::make('Email text')->description('Placeholders: {order_number}, {total}, {customer_name}, {site_name}')->icon('heroicon-o-pencil-square')->schema([
                 $T::make('mail_customer_subject')->label('Customer email subject'),
