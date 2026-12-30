@@ -37,7 +37,30 @@ class StorefrontController extends Controller
         $testimonials = Testimonial::where('is_active', true)->orderBy('sort_order')->take(6)->get();
         $posts = Blog::published()->orderBy('sort_order')->latest('id')->take(3)->get();
         $bundles = Bundle::live()->with('items.product')->where('is_featured', true)->orderBy('sort_order')->latest('id')->take(3)->get();
-        return view('storefront.home', compact('settings', 'sliders', 'featured', 'newArrivals', 'categories', 'testimonials', 'posts', 'bundles'));
+        $concerns = ($settings['show_concern'] ?? 'yes') === 'no' ? [] : $this->concernStrips((array) ($settings['concerns'] ?? []));
+        return view('storefront.home', compact('settings', 'sliders', 'featured', 'newArrivals', 'categories', 'testimonials', 'posts', 'bundles', 'concerns'));
+    }
+
+    /** Adds the product count, up to 3 product photos and the shop link to each "Shop by concern" strip. */
+    private function concernStrips(array $items): array
+    {
+        $out = [];
+        foreach (array_slice($items, 0, 10) as $c) {
+            $title = trim((string) ($c['title'] ?? ''));
+            if ($title === '') continue;
+            $kw = trim((string) ($c['keyword'] ?? '')) ?: $title;
+            $like = '%'.addcslashes($kw, '%_\\').'%';
+            $q = Product::where('is_active', true)->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('short_description', 'like', $like)->orWhere('description', 'like', $like));
+            $out[] = [
+                'title' => $title,
+                'desc' => (string) ($c['desc'] ?? ''),
+                'image' => $c['image'] ?? null,
+                'count' => (clone $q)->count(),
+                'thumbs' => (clone $q)->latest('id')->take(3)->get(),
+                'url' => filled($c['link'] ?? '') ? \App\Support\Media::link($c['link']) : route('shop', ['q' => $kw]),
+            ];
+        }
+        return $out;
     }
 
     public function bundles(Request $request)

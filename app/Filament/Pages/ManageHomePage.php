@@ -71,6 +71,7 @@ class ManageHomePage extends Page implements HasForms
                             $sw('show_bundles', 'Value bundles', 'Featured bundles (only shows when bundles exist)'),
                             $sw('show_bestsellers', 'Best sellers', 'Featured products'),
                             $sw('show_promo', 'Promo banner', 'Dark banner with two images'),
+                            $sw('show_concern', 'Shop by concern', 'Tall image strips (hair fall, glow, acne…) after the bundles'),
                             $sw('show_collections', 'Featured collections', 'Collection cards'),
                             $sw('show_promise', 'Signature promise', 'Promise banner'),
                             $sw('show_testimonials', 'Customer reviews', 'Testimonials slider'),
@@ -123,6 +124,18 @@ class ManageHomePage extends Page implements HasForms
                         Forms\Components\Textarea::make('promo_text')->label('Text')->rows(3)->columnSpanFull(),
                         $F::make('promo_button_text')->label('Button text'), $F::make('promo_button_link')->label('Button link')->prefixIcon('heroicon-o-link'),
                         $img('promo_image_1', 'Promo image 1'), $img('promo_image_2', 'Promo image 2'),
+                    ], 2),
+                    $sec('Shop by concern', 'heroicon-o-sparkles', [
+                        $F::make('concern_eyebrow')->label('Small heading'), $F::make('concern_title')->label('Title'),
+                        $F::make('concern_title_accent')->label('Title (highlighted word)'), $F::make('concern_subtitle')->label('Subtitle'),
+                        $F::make('concern_button_text')->label('"Shop all" button text'), $F::make('concern_button_link')->label('"Shop all" button link'),
+                        $rep('concerns', 'Concern strips (4 to 8 look best)', [
+                            $F::make('title')->label('Name (shown vertically)')->required()->maxLength(14)->helperText('One short word is best, e.g. Hair Fall, Glow, Acne.'),
+                            $F::make('keyword')->label('Products that match')->helperText('Word searched in product names and descriptions, e.g. hair. It also gives the product count and photos.'),
+                            $F::make('desc')->label('Short description (shown on hover)'),
+                            $F::make('link')->label('Custom link (optional)')->prefixIcon('heroicon-o-link')->helperText('Empty = the shop filtered by the matching word.'),
+                            Forms\Components\FileUpload::make('image')->label('Tall photo (portrait works best)')->image()->directory('home')->imageEditor(),
+                        ]),
                     ], 2),
                     $sec('Featured collections', 'heroicon-o-rectangle-group', [
                         $F::make('collections_eyebrow')->label('Small heading'), $F::make('collections_title')->label('Title'),

@@ -101,6 +101,17 @@ class ManageSettings extends Page implements HasForms
                         Forms\Components\Section::make('Footer')->icon('heroicon-o-bars-3-bottom-left')->schema([
                             Forms\Components\Textarea::make('footer_about')->label('About text')->rows(4),
                         ]),
+                        Forms\Components\Section::make('Payment methods (footer)')->description('The "We accept" row of payment logos above the copyright line.')->icon('heroicon-o-credit-card')->columns(2)->schema([
+                            Forms\Components\Toggle::make('show_payment_methods')->label('Show payment methods in footer')->onColor('success')->columnSpanFull()
+                                ->formatStateUsing(fn ($state) => !in_array($state, ['no', '0', 0, false], true))
+                                ->dehydrateStateUsing(fn ($state) => $state ? 'yes' : 'no'),
+                            $T::make('payment_title')->label('Heading')->placeholder('We accept'),
+                            $T::make('payment_note')->label('Small note (optional)')->placeholder('Secure checkout'),
+                            Forms\Components\Repeater::make('payment_methods')->label('Methods')->columnSpanFull()->collapsible()->reorderableWithButtons()->addActionLabel('Add payment method')->defaultItems(0)->schema([
+                                $T::make('name')->label('Name')->required()->helperText('Cash on Delivery, Visa, Mastercard, JazzCash, Easypaisa and Bank Transfer get a built-in icon automatically.'),
+                                Forms\Components\FileUpload::make('logo')->label('Own logo (optional)')->image()->directory('branding')->maxSize(512)->helperText('Small PNG/SVG, about 120x60 px. Empty = built-in icon / name.'),
+                            ])->columns(2),
+                        ]),
                         Forms\Components\Section::make('Search engines')->icon('heroicon-o-magnifying-glass')->schema([
                             Forms\Components\Textarea::make('meta_description')->label('Default meta description')->rows(3)->maxLength(170)->helperText('Used on pages that do not have their own description (aim for under 160 characters).'),
                         ]),

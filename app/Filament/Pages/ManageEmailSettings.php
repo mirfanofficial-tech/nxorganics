@@ -52,7 +52,10 @@ class ManageEmailSettings extends Page implements HasForms
                     MailSettings::apply(Setting::merged());
                     try {
                         Mail::to($data['to'])->send(new \App\Mail\TestMail());
-                        Notification::make()->title('Test email sent to '.$data['to'])->body('If it does not arrive, check spam and your SMTP details.')->success()->send();
+                        $m = config('mail.default');
+                        $via = $m === 'smtp' ? 'SMTP '.config('mail.mailers.smtp.host').':'.config('mail.mailers.smtp.port').' ('.config('mail.mailers.smtp.scheme').')' : strtoupper($m);
+                        $note = $m === 'log' ? ' NOTHING WAS SENT: the mailer is "log", it only wrote the email to storage/logs/laravel.log.' : ' Not arriving? Check the spam folder, and cPanel > Track Delivery for this address.';
+                        Notification::make()->title('Handed to the mail server: '.$data['to'])->body('Sent via '.$via.' as '.config('mail.from.address').'.'.$note)->success()->persistent()->send();
                     } catch (\Throwable $e) {
                         Notification::make()->title('Email failed')->body(\Illuminate\Support\Str::limit($e->getMessage(), 300))->danger()->persistent()->send();
                     }

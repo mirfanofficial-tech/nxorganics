@@ -198,6 +198,47 @@ $slides = $sliders->count()
 </section>
 @endif
 
+{{-- Shop by concern --}}
+@if($on('concern') && !empty($concerns))
+<section class="cz-section section-pad" id="shop-by-concern">
+    <div class="container">
+        <div class="cz-head">
+            @if(!empty($settings['concern_eyebrow']))<span class="eyebrow">{{ $settings['concern_eyebrow'] }}</span>@endif
+            <h2 class="cz-title">{{ $settings['concern_title'] }}
+                @if(!empty($settings['concern_title_accent']))<em>{{ $settings['concern_title_accent'] }}<svg class="cz-squiggle" viewBox="0 0 330 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 22 C 30 4, 52 4, 78 18 S 128 30, 156 14 S 208 2, 238 16 S 292 28, 326 8" pathLength="1"/></svg></em>@endif
+            </h2>
+            @if(!empty($settings['concern_subtitle']))<p class="cz-sub">{{ $settings['concern_subtitle'] }}</p>@endif
+        </div>
+
+        <ul class="cz-strips" role="list" data-cz>
+            @foreach($concerns as $i => $c)
+            <li class="cz-strip" style="--i:{{ $i }};--n:{{ max(4, strlen($c['title'])) }}">
+                <a class="cz-link" href="{{ $c['url'] }}" aria-label="{{ $c['title'] }}">
+                    <span class="cz-pic" aria-hidden="true"><img src="{{ \App\Support\Media::url($c['image'] ?? null) }}" alt="" loading="lazy"></span>
+                    <span class="cz-label">{{ $c['title'] }}</span>
+                    <span class="cz-foot">
+                        <span class="cz-meta">{{ $c['count'] > 0 ? $c['count'].' '.($c['count'] == 1 ? 'product' : 'products') : 'Explore' }}</span>
+                        <span class="cz-more">
+                            <span class="cz-name">{{ $c['title'] }}</span>
+                            @if($c['desc'])<span class="cz-text">{{ $c['desc'] }}</span>@endif
+                            <span class="cz-row">
+                                <span class="cz-thumbs">@foreach($c['thumbs'] as $t)<img src="{{ \App\Support\Media::url($t->image) }}" alt="">@endforeach</span>
+                                <span class="cz-cta">Shop now <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                            </span>
+                        </span>
+                    </span>
+                </a>
+            </li>
+            @endforeach
+        </ul>
+
+        @if(!empty($settings['concern_button_text']))
+        <div class="text-center mt-4 pt-2"><a href="{{ \App\Support\Media::link($settings['concern_button_link'] ?? '/shop') }}" class="cz-all">{{ $settings['concern_button_text'] }} <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
+        @endif
+    </div>
+</section>
+@endif
+
 @if($on('promo'))
 {{-- Promotional Banner --}}
 <section class="promo-banner">
