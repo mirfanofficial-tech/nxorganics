@@ -58,12 +58,28 @@
                         </div>
                     </section>
                     <section class="cx-card">
-                        <header class="cx-card__head"><span class="cx-card__num">3</span><div><h4>Payment</h4><p>Pay when your order arrives.</p></div></header>
-                        <label class="cx-pay is-selected">
-                            <input type="radio" checked>
-                            <span class="cx-pay__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span>
-                            <span><strong>Cash on Delivery</strong><small>Pay in cash to the courier at your doorstep. No advance payment needed.</small></span>
-                        </label>
+                        <header class="cx-card__head"><span class="cx-card__num">3</span><div><h4>Payment</h4><p>{{ count($methods) > 1 ? 'Choose how you would like to pay.' : ($methods ? ($methods[array_key_first($methods)]['description'] ?? '') : '') }}</p></div></header>
+                        @php $chosen = old('payment_method'); if (!isset($methods[$chosen])) $chosen = array_key_first($methods); @endphp
+                        <div class="cx-paylist">
+                        @foreach($methods as $key => $m)
+                            <label class="cx-pay {{ $chosen === $key ? 'is-selected' : '' }}" data-pay="{{ $key }}">
+                                <input type="radio" name="payment_method" value="{{ $key }}" {{ $chosen === $key ? 'checked' : '' }}>
+                                <span class="cx-pay__icon">@include('storefront.partials.payment-badge', ['name' => $m['label'], 'logo' => null, 'as' => ['jazzcash'=>'jazz','easypaisa'=>'easy','card'=>'card','manual'=>'bank','cod'=>'cod'][$key]])</span>
+                                <span><strong>{{ $m['label'] }}</strong><small>{{ $m['description'] }}</small>
+                                    @if(in_array($key, ['jazzcash', 'easypaisa', 'card']) && \App\Support\Payments\PaymentConfig::mode($key) === 'sandbox')<small style="color:#B42318">Test mode - visible to admins only</small>@endif
+                                </span>
+                            </label>
+                            @if($key === 'manual')
+                                <div class="cx-payextra" data-extra="manual" style="{{ $chosen === 'manual' ? '' : 'display:none' }}">
+                                    <pre class="cx-acct">{{ $m['account_details'] }}</pre>
+                                    @if(filled($m['instructions'] ?? null))<p class="small text-muted mb-2">{{ $m['instructions'] }}</p>@endif
+                                    <label class="form-label" for="f-txn">Transaction ID *</label>
+                                    <input id="f-txn" name="payment_txn" class="form-control @error('payment_txn') is-invalid @enderror" value="{{ old('payment_txn') }}" maxlength="60" placeholder="e.g. 1234567890">
+                                    @error('payment_txn')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            @endif
+                        @endforeach
+                        </div>
                     </section>
                 </div>
                 <div class="col-lg-5">
@@ -86,7 +102,7 @@
                         <button class="btn btn-nx w-100 btn-lg mt-3" id="place-order">Place order &middot; Rs. {{ number_format($price['total']) }}</button>
                         <p class="cx-fine">By placing your order you agree to our terms and policies.</p>
                         <ul class="cx-assure">
-                            <li>Cash on Delivery</li>
+                            <li>{{ count($methods) > 1 ? 'Secure payment options' : ($methods['cod'] ?? false ? 'Cash on Delivery' : 'Secure payment') }}</li>
                             <li>Delivery across Pakistan</li>
                             <li>Easy returns</li>
                         </ul>
@@ -102,6 +118,46 @@
 @endsection
 @push('scripts')
 <script>
+// Applying/removing a coupon reloads the page: carry what the customer already typed along with it.
+(function () {
+    var fields = ['customer_name', 'customer_phone', 'customer_email', 'city', 'shipping_address', 'notes', 'payment_txn'];
+    ['coupon-form', 'coupon-remove-form'].forEach(function (id) {
+        var f = document.getElementById(id);
+        if (!f) return;
+        f.addEventListener('submit', function () {
+            fields.forEach(function (n) {
+                var src = document.querySelector('#checkout-form [name="' + n + '"]');
+                if (!src) return;
+                var h = f.querySelector('input[type=hidden][data-keep="' + n + '"]');
+                if (!h) { h = document.createElement('input'); h.type = 'hidden'; h.name = n; h.setAttribute('data-keep', n); f.appendChild(h); }
+                h.value = src.value;
+            });
+        });
+    });
+})();
+// Payment method choice: highlight the selected card and show the manual-transfer details.
+(function () {
+    var radios = document.querySelectorAll('#checkout-form input[name="payment_method"]');
+    function sync() {
+        radios.forEach(function (r) { r.closest('.cx-pay').classList.toggle('is-selected', r.checked); });
+        var sel = document.querySelector('#checkout-form input[name="payment_method"]:checked');
+        document.querySelectorAll('.cx-payextra').forEach(function (x) { x.style.display = (sel && sel.value === x.getAttribute('data-extra')) ? '' : 'none'; });
+        var btn = document.getElementById('place-order');
+        if (btn && sel) btn.setAttribute('data-online', ['jazzcash', 'easypaisa', 'card'].indexOf(sel.value) > -1 ? '1' : '0');
+    }
+    radios.forEach(function (r) { r.addEventListener('change', sync); });
+    // keep the choice when the coupon form reloads the page
+    ['coupon-form', 'coupon-remove-form'].forEach(function (id) {
+        var f = document.getElementById(id); if (!f) return;
+        f.addEventListener('submit', function () {
+            var sel = document.querySelector('#checkout-form input[name="payment_method"]:checked'); if (!sel) return;
+            var h = f.querySelector('input[data-keep="payment_method"]');
+            if (!h) { h = document.createElement('input'); h.type = 'hidden'; h.name = 'payment_method'; h.setAttribute('data-keep', 'payment_method'); f.appendChild(h); }
+            h.value = sel.value;
+        });
+    });
+    sync();
+})();
 document.getElementById('checkout-form').addEventListener('submit', function () {
     var b = document.getElementById('place-order'); b.disabled = true; b.textContent = 'Placing your order…';
 });

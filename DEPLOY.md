@@ -74,3 +74,23 @@ Admin → Settings → **Email Settings**: choose SMTP (host, port, encryption, 
 the admin address(es) that receive new-order alerts. Use **Send test email** to check it. On cPanel, create a mailbox
 (e.g. orders@yourdomain.com) and use `mail.yourdomain.com`, port 465 + SSL (or 587 + TLS). The customer is emailed
 only if they typed an email at checkout. Mail errors never block an order (see `storage/logs/laravel.log`).
+
+## Online payments (JazzCash, Easypaisa, Card, bank transfer)
+
+Admin → Settings → **Payment Settings**. Each method has a status badge. A method shows at checkout only when it is
+**switched on, fully filled in and verified** - changing any key or the sandbox/live mode removes the verified mark.
+
+1. Get a merchant account: JazzCash (Merchant ID, Password, Integrity Salt) and/or Easypaisa (Store ID, Hash Key).
+   Card payments go through one of them: your merchant account must have cards enabled by that provider.
+2. In the gateway's portal register the **Return URL** shown on the settings page
+   (`https://YOURDOMAIN/payment/jazzcash/return` and `.../payment/easypaisa/return`).
+3. Enter the **sandbox** keys, mode = Sandbox, Save, then **1. Check settings** and **2. Run Rs. 10 test payment**
+   (use the gateway's test account). Sandbox methods are visible only to you while signed in to the admin.
+4. Enter the **live** keys, set mode = Live, Save, run the test payment again (a small real payment), then the method is public.
+5. Bank / Wallet transfer needs no gateway: add your account details; customers enter their transaction ID and you press
+   **Mark as paid** in Orders once the money arrives.
+
+Notes: online orders keep their stock reserved while unpaid (the customer can retry or switch to Cash on Delivery);
+order emails for online payments are sent when the payment succeeds. Easypaisa's final browser return is unsigned, so
+those orders are flagged "confirm in Easypaisa portal" in the order. After uploading, run `/run-setup?...&task=update`
+(it runs the new migration). Secrets are stored encrypted with APP_KEY - do not change APP_KEY afterwards.

@@ -42,6 +42,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Behind cPanel / Cloudflare / load balancers the app must trust X-Forwarded-Proto, otherwise an
         // https site builds http:// image and asset links that browsers block as mixed content.
         $middleware->trustProxies(at: '*');
+        // Payment gateways POST the customer back from another site, so no CSRF token / session cookie can be present.
+        // The response is verified by its signature instead.
+        $middleware->validateCsrfTokens(except: ['payment/*/return']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

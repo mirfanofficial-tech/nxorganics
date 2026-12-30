@@ -87,7 +87,7 @@
             <td width="2%"></td>
             <td width="40%" valign="top" style="background:{{ $mint }};border-radius:10px;padding:16px 18px;font-size:14px;line-height:1.7;">
                 <div style="font-size:16px;font-weight:bold;color:{{ $green }};margin-bottom:6px;">Payment Method</div>
-                {{ ($order->payment_method ?? 'cod') === 'cod' ? 'Cash on Delivery' : ucfirst($order->payment_method) }}<br>
+                {{ \App\Support\Payments\PaymentConfig::label($order->payment_method ?? 'cod') }}<br>
                 <span style="color:{{ $muted }};font-size:13px;">Payment: {{ ucfirst($order->payment_status ?? 'pending') }}</span>
             </td>
         </tr></table>

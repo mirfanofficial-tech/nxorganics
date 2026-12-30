@@ -7,9 +7,9 @@ class Order extends Model
 {
     protected $fillable = [
         'order_number','user_id','customer_name','customer_email','customer_phone','phone_key','shipping_address','city','state','postal_code',
-        'subtotal','shipping_cost','discount','coupon_code','total','total_manual','payment_method','payment_status','status','notes','admin_notes'
+        'subtotal','shipping_cost','discount','coupon_code','total','total_manual','payment_method','payment_status','payment_reference','paid_at','payment_meta','status','notes','admin_notes'
     ];
-    protected $casts = ['total_manual'=>'boolean','subtotal'=>'decimal:2','shipping_cost'=>'decimal:2','discount'=>'decimal:2','total'=>'decimal:2'];
+    protected $casts = ['payment_meta'=>'array','paid_at'=>'datetime','total_manual'=>'boolean','subtotal'=>'decimal:2','shipping_cost'=>'decimal:2','discount'=>'decimal:2','total'=>'decimal:2'];
 
     /** Canonical phone identity: digits only, last 10 — so 0300-1234567, +92 300 1234567 and 923001234567 match. */
     public static function phoneKey(?string $phone): string

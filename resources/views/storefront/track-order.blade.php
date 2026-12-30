@@ -107,7 +107,7 @@
                                 <header class="cx-card__head"><div><h4>Delivery</h4></div></header>
                                 <div class="cx-facts" style="border:0;padding:0;margin:0">
                                     <div class="cx-facts__wide"><small>Deliver to</small><strong>{{ $order->customer_name }}</strong><span>{{ $order->shipping_address }}{{ $order->city ? ', '.$order->city : '' }}</span><span>{{ $order->customer_phone }}</span></div>
-                                    <div><small>Payment</small><strong>{{ $order->payment_method === 'cod' ? 'Cash on Delivery' : strtoupper($order->payment_method) }}</strong></div>
+                                    <div><small>Payment</small><strong>{{ \App\Support\Payments\PaymentConfig::label($order->payment_method) }}</strong></div>
                                     <div><small>Payment status</small><strong>{{ ucfirst($order->payment_status) }}</strong></div>
                                 </div>
                                 <div class="d-grid gap-2 mt-4">

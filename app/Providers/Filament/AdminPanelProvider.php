@@ -87,6 +87,7 @@ class AdminPanelProvider extends PanelProvider
                 \App\Filament\Pages\Dashboard::class,
                 // listed explicitly so the route exists even when Filament's cached page list is out of date
                 \App\Filament\Pages\ManageEmailSettings::class,
+                \App\Filament\Pages\ManagePaymentSettings::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([

@@ -30,6 +30,7 @@ class SiteDefaults
             'shipping_cost' => '200',
             'announcement_text' => '',
             'announcement_items' => [['text' => 'Cash on Delivery'], ['text' => 'Easy Returns']],
+            'pay_jazzcash' => [], 'pay_easypaisa' => [], 'pay_card' => [], 'pay_manual' => [], 'pay_cod' => [],
             'show_payment_methods' => 'yes',
             'payment_title' => 'We accept',
             'payment_note' => '',

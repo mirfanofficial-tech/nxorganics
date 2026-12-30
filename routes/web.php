@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,11 @@ Route::post('/cart/update', [StorefrontController::class, 'updateCart'])->name('
 Route::post('/cart/remove/{id}', [StorefrontController::class, 'removeFromCart'])->name('cart.remove');
 Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('checkout');
 Route::post('/checkout', [StorefrontController::class, 'placeOrder'])->middleware('throttle:10,1')->name('checkout.place');
+Route::get('/pay/{orderNumber}', [PaymentController::class, 'start'])->name('payment.start');
+Route::match(['get', 'post'], '/payment/{gateway}/return', [PaymentController::class, 'handleReturn'])->name('payment.return');
+Route::get('/payment/failed/{orderNumber}', [PaymentController::class, 'failed'])->name('payment.failed');
+Route::post('/payment/switch-cod/{orderNumber}', [PaymentController::class, 'switchCod'])->middleware('throttle:10,1')->name('payment.cod');
+Route::get('/payment/test/{method}', [PaymentController::class, 'testStart'])->name('payment.test');
 Route::get('/order-success/{orderNumber}', [StorefrontController::class, 'orderSuccess'])->name('order.success');
 Route::get('/track-order', [StorefrontController::class, 'trackOrder'])->middleware('throttle:20,1')->name('track.order');
 Route::get('/bundles', [StorefrontController::class, 'bundles'])->name('bundles');

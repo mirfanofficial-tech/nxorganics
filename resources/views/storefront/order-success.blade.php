@@ -58,10 +58,10 @@
                     <div class="cx-row"><span>Subtotal</span><span>Rs. {{ number_format($order->subtotal) }}</span></div>
                     @if($order->discount > 0)<div class="cx-row is-green"><span>Discount{{ $order->coupon_code ? ' ('.$order->coupon_code.')' : '' }}</span><span>&minus; Rs. {{ number_format($order->discount) }}</span></div>@endif
                     <div class="cx-row"><span>Shipping</span><span>{{ $order->shipping_cost > 0 ? 'Rs. '.number_format($order->shipping_cost) : 'Free' }}</span></div>
-                    <div class="cx-row cx-row--total"><span>Total to pay</span><span>Rs. {{ number_format($order->total) }}</span></div>
+                    <div class="cx-row cx-row--total"><span>{{ $order->payment_status === 'paid' ? 'Total paid' : 'Total to pay' }}</span><span>Rs. {{ number_format($order->total) }}</span></div>
 
                     <div class="cx-facts">
-                        <div><small>Payment</small><strong>Cash on Delivery</strong></div>
+                        <div><small>Payment</small><strong>{{ \App\Support\Payments\PaymentConfig::label($order->payment_method) }}</strong>@if($order->payment_method !== 'cod')<span class="cx-pill" style="margin-top:4px">{{ $order->payment_status === 'paid' ? 'Paid' : ($order->payment_method === 'manual' ? 'Awaiting confirmation' : ucfirst($order->payment_status)) }}</span>@endif</div>
                         <div><small>Status</small><strong><span class="cx-pill">{{ ucfirst($order->status) }}</span></strong></div>
                         <div class="cx-facts__wide"><small>Delivering to</small><strong>{{ $order->customer_name }}</strong><span>{{ $order->shipping_address }}{{ $order->city ? ', '.$order->city : '' }}</span><span>{{ $order->customer_phone }}</span></div>
                     </div>

@@ -81,8 +81,21 @@ class OrderResource extends Resource
                         Forms\Components\Select::make('status')->options([
                             'pending'=>'Pending','confirmed'=>'Confirmed','packed'=>'Packed','shipped'=>'Shipped','delivered'=>'Delivered','cancelled'=>'Cancelled'
                         ])->default('pending')->required()->native(false)->selectablePlaceholder(false)->helperText('Cancelling restores stock and the coupon use.'),
-                        Forms\Components\Select::make('payment_method')->options(['cod'=>'Cash on Delivery','bank'=>'Bank Transfer'])->default('cod')->native(false)->selectablePlaceholder(false),
-                        Forms\Components\Select::make('payment_status')->options(['pending'=>'Pending','paid'=>'Paid','failed'=>'Failed'])->default('pending')->native(false)->selectablePlaceholder(false),
+                        Forms\Components\Select::make('payment_method')->options(['cod'=>'Cash on Delivery','jazzcash'=>'JazzCash','easypaisa'=>'Easypaisa','card'=>'Credit / Debit Card','manual'=>'Bank / Wallet Transfer','bank'=>'Bank Transfer (legacy)'])->default('cod')->native(false)->selectablePlaceholder(false),
+                        Forms\Components\Select::make('payment_status')->options(['pending'=>'Pending','paid'=>'Paid','failed'=>'Failed'])->default('pending')->native(false)->selectablePlaceholder(false)
+                            ->live()->afterStateUpdated(fn ($state, Forms\Set $set) => $set('paid_at', $state === 'paid' ? now() : null)),
+                        Forms\Components\Placeholder::make('pay_info')->label('Payment details')->visible(fn (?Order $record) => $record && ($record->payment_reference || $record->payment_meta))
+                            ->content(function (?Order $record) {
+                                $m = $record?->payment_meta ?? [];
+                                $h = [];
+                                if ($record?->payment_reference) $h[] = 'Gateway ref: <b>'.e($record->payment_reference).'</b>';
+                                if (!empty($m['customer_txn_id'])) $h[] = 'Customer transaction ID: <b>'.e($m['customer_txn_id']).'</b>';
+                                if ($record?->paid_at) $h[] = 'Paid at: '.$record->paid_at->format('d M Y, h:i A');
+                                if (!empty($m['verify_in_portal'])) $h[] = '<span style="color:#B42318">Easypaisa result is unsigned - confirm in the Easypaisa portal.</span>';
+                                if (!empty($m['message']) && ($record?->payment_status !== 'paid')) $h[] = 'Gateway said: '.e($m['message']);
+                                return new \Illuminate\Support\HtmlString(implode('<br>', $h));
+                            }),
+                        Forms\Components\Hidden::make('paid_at'),
                     ]),
                     Forms\Components\Section::make('Internal notes')->icon('heroicon-o-lock-closed')->collapsible()->schema([
                         Forms\Components\Textarea::make('admin_notes')->label('Private — never shown to the customer')->rows(4),
@@ -112,7 +125,7 @@ class OrderResource extends Resource
             Tables\Columns\TextColumn::make('total')->money('PKR')->sortable()->weight('bold')->alignEnd()
                 ->description(fn (Order $r) => $r->total_manual ? 'manual total' : null),
             Tables\Columns\TextColumn::make('payment_method')->label('Payment')->badge()->color('gray')
-                ->formatStateUsing(fn ($state) => $state === 'cod' ? 'COD' : ucfirst((string) $state))->toggleable(),
+                ->formatStateUsing(fn ($state) => $state === 'cod' ? 'COD' : \App\Support\Payments\PaymentConfig::label($state))->toggleable(),
             Tables\Columns\TextColumn::make('payment_status')->label('Paid?')->badge()
                 ->color(fn (?string $state) => match ($state) { 'paid' => 'success', 'failed' => 'danger', default => 'gray' })
                 ->formatStateUsing(fn ($state) => ucfirst((string) $state))->toggleable(),
@@ -125,6 +138,7 @@ class OrderResource extends Resource
           ->recordUrl(fn (Order $r) => static::getUrl('edit', ['record' => $r]))
           ->filters([
               Tables\Filters\SelectFilter::make('status')->options($statuses)->multiple(),
+              Tables\Filters\SelectFilter::make('payment_method')->label('Payment method')->options(['cod'=>'Cash on Delivery','jazzcash'=>'JazzCash','easypaisa'=>'Easypaisa','card'=>'Card','manual'=>'Bank / Wallet transfer']),
               Tables\Filters\SelectFilter::make('payment_status')->label('Payment status')->options(['pending' => 'Pending', 'paid' => 'Paid', 'failed' => 'Failed']),
               Tables\Filters\TernaryFilter::make('has_coupon')->label('Used a coupon')->queries(
                   true: fn ($query) => $query->whereNotNull('coupon_code')->where('coupon_code', '!=', ''),
@@ -140,6 +154,9 @@ class OrderResource extends Resource
           ])
           ->actions([
               Tables\Actions\ActionGroup::make([
+                  Tables\Actions\Action::make('mark_paid')->label('Mark as paid')->icon('heroicon-o-banknotes')->color('success')
+                      ->visible(fn (Order $r) => $r->payment_status !== 'paid' && $r->status !== 'cancelled')
+                      ->action(fn (Order $r) => $r->forceFill(['payment_status' => 'paid', 'paid_at' => now()])->saveQuietly()),
                   Tables\Actions\Action::make('confirm')->label('Mark confirmed')->icon('heroicon-o-check')->visible(fn (Order $r) => $r->status === 'pending')
                       ->action(fn (Order $r) => $r->update(['status' => 'confirmed'])),
                   Tables\Actions\Action::make('ship')->label('Mark shipped')->icon('heroicon-o-truck')->visible(fn (Order $r) => in_array($r->status, ['confirmed', 'packed']))

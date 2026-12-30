@@ -289,24 +289,31 @@ class StorefrontController extends Controller
         return ['discount' => $discount, 'coupon' => $coupon, 'shipping' => $shipping, 'total' => $after + $shipping, 'notice' => $notice];
     }
 
+    /** The checkout fields travel with the coupon request so the page can show them again after the reload. */
+    private function checkoutFields(Request $request): array
+    {
+        return $request->only(['customer_name', 'customer_phone', 'customer_email', 'city', 'shipping_address', 'notes', 'payment_method', 'payment_txn']);
+    }
+
     public function applyCoupon(Request $request)
     {
+        $keep = $this->checkoutFields($request);
         $request->validate(['coupon_code' => 'required|string|max:40']);
         [$items, $subtotal] = $this->cartLines();
         if (empty($items)) return back()->with('error', 'Your cart is empty.');
 
         $coupon = Coupon::findByCode($request->coupon_code);
-        if (!$coupon) return back()->withInput()->with('error', 'That coupon code is not valid.');
-        if ($problem = $coupon->problemFor($subtotal)) return back()->withInput()->with('error', $problem);
+        if (!$coupon) return back()->withInput($keep + ['coupon_code' => $request->coupon_code])->with('error', 'That coupon code is not valid.');
+        if ($problem = $coupon->problemFor($subtotal)) return back()->withInput($keep + ['coupon_code' => $request->coupon_code])->with('error', $problem);
 
         session(['coupon' => $coupon->code]);
-        return back()->with('success', 'Coupon '.$coupon->code.' applied — you save Rs. '.number_format($coupon->discountFor($subtotal)).'.');
+        return back()->withInput($keep)->with('success', 'Coupon '.$coupon->code.' applied — you save Rs. '.number_format($coupon->discountFor($subtotal)).'.');
     }
 
-    public function removeCoupon()
+    public function removeCoupon(Request $request)
     {
         session()->forget('coupon');
-        return back()->with('success', 'Coupon removed.');
+        return back()->withInput($this->checkoutFields($request))->with('success', 'Coupon removed.');
     }
 
     public function cart()
@@ -415,7 +422,8 @@ class StorefrontController extends Controller
         if ($notices) session()->now('error', implode(' ', $notices));
         $price = $this->pricing($subtotal, $settings);
         if ($price['notice']) session()->now('error', trim(implode(' ', $notices).' '.$price['notice']));
-        return view('storefront.checkout', compact('settings', 'items', 'subtotal', 'price'));
+        $methods = \App\Support\Payments\PaymentConfig::available();
+        return view('storefront.checkout', compact('settings', 'items', 'subtotal', 'price', 'methods'));
     }
 
     public function placeOrder(Request $request)
@@ -427,13 +435,26 @@ class StorefrontController extends Controller
             'shipping_address' => 'required|string|max:500',
             'city' => 'nullable|string|max:100',
             'notes' => 'nullable|string|max:1000',
+            'payment_method' => 'nullable|string|max:20',
+            'payment_txn' => 'nullable|string|max:60',
         ]);
+        // Payment: only a method that is currently offered at checkout is accepted (default = first offered).
+        $offered = \App\Support\Payments\PaymentConfig::available();
+        $method = $data['payment_method'] ?? array_key_first($offered);
+        if (!isset($offered[$method])) $method = array_key_first($offered);
+        $meta = null;
+        if ($method === 'manual') {
+            $txn = trim((string) ($data['payment_txn'] ?? ''));
+            if ($txn === '') return back()->withInput()->withErrors(['payment_txn' => 'Please enter the transaction ID of your transfer.']);
+            $meta = ['customer_txn_id' => $txn];
+        }
+        unset($data['payment_method'], $data['payment_txn']);
         $cart = session('cart', []);
         if (empty($cart)) return redirect()->route('cart')->with('error', 'Your cart is empty.');
         $settings = $this->settings();
 
         try {
-            $order = DB::transaction(function () use ($cart, $data, $settings) {
+            $order = DB::transaction(function () use ($cart, $data, $settings, $method, $meta) {
                 // Lock every product row involved (including bundle components) so concurrent checkouts cannot both take the last unit.
                 $bundleIds = []; $productIds = [];
                 foreach (array_keys($cart) as $k) { if (str_starts_with((string) $k, 'b')) $bundleIds[] = (int) substr($k, 1); else $productIds[] = (int) $k; }
@@ -484,7 +505,7 @@ class StorefrontController extends Controller
                     'order_number' => 'NX-' . strtoupper(Str::random(8)),
                     'subtotal' => $subtotal, 'shipping_cost' => $shipping, 'discount' => $discount,
                     'coupon_code' => $coupon?->code, 'total' => $subtotal - $discount + $shipping,
-                    'payment_method' => 'cod', 'payment_status' => 'pending', 'status' => 'pending',
+                    'payment_method' => $method, 'payment_status' => 'pending', 'payment_meta' => $meta, 'status' => 'pending',
                 ]));
                 foreach ($lines as $l) {
                     OrderItem::create($l['row'] + ['order_id' => $order->id]); // also decrements stock
@@ -497,6 +518,8 @@ class StorefrontController extends Controller
         }
 
         session()->forget(['cart', 'coupon']);
+        // Online payment: go to the gateway now; emails are sent once the payment succeeds.
+        if (\App\Support\Payments\PaymentConfig::isOnline($method)) return redirect()->route('payment.start', $order->order_number);
         // Email customer + admin after the response is sent so checkout stays fast.
         dispatch(fn () => \App\Support\OrderNotifier::send($order))->afterResponse();
         return redirect()->route('order.success', $order->order_number);

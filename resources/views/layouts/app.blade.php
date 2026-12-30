@@ -528,6 +528,11 @@
         .cx-pay{display:flex;gap:14px;align-items:center;border:2px solid #0B8A44;background:#f4fbf6;border-radius:14px;padding:16px;cursor:pointer;margin:0}
         .cx-pay input{accent-color:#0B8A44;width:18px;height:18px}
         .cx-pay__icon{width:44px;height:44px;border-radius:12px;background:#fff;color:#0B8A44;display:inline-flex;align-items:center;justify-content:center;border:1px solid #cfe6d8;flex:0 0 44px}
+        .cx-paylist{display:grid;gap:10px}
+        .cx-pay{border-color:#dfe8e2;background:#fff;transition:border-color .15s,background .15s}.cx-pay.is-selected{border-color:#0B8A44;background:#f4fbf6}
+        .cx-pay__icon{width:76px;height:48px;flex:0 0 76px}.cx-pay__icon .pay-badge{box-shadow:none;min-width:0;height:44px;padding:0 4px}.cx-pay__icon .pay-badge:hover{transform:none}
+        .cx-payextra{margin:-2px 0 4px;padding:14px 16px;border:1px dashed #b9d8c4;border-radius:12px;background:#fafdfb}
+        .cx-acct{white-space:pre-wrap;font:inherit;background:#fff;border:1px solid #dfe8e2;border-radius:10px;padding:10px 12px;margin:0 0 10px;color:#002A1C}
         .cx-pay strong{display:block;color:#002A1C}.cx-pay small{display:block;color:#5f6f63;margin-top:2px;line-height:1.4}
         .cx-mini{display:flex;flex-direction:column;gap:14px;max-height:340px;overflow:auto;padding:10px 8px 4px 0}
         .cx-mini__row{display:flex;gap:12px;align-items:center}
